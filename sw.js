@@ -1,5 +1,5 @@
 'use strict';
-const cacheName = 'shunlu-shell-v3';
+const cacheName = 'shunlu-shell-v4';
 const shell = ['./', './manifest.webmanifest', './weather.jpg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

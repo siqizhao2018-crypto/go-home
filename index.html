@@ -84,6 +84,7 @@ dialog{width:min(500px,calc(100% - 30px));max-height:calc(100% - 28px);border:1p
 .pet-body{min-width:0;padding:7px 7px 7px 0}
 .pet-name{display:block;font-weight:750;font-size:14px}
 .pet-state{display:block;color:var(--muted);min-height:17px;font-size:11px;margin:2px 0 5px}
+.pet-age{display:block;color:#426553;font-size:11px;margin-top:2px}
 .pet-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .pet-actions .outline{min-height:33px;padding:5px 10px;font-size:12px}
 @keyframes pet-float{50%{transform:translateY(-8px) rotate(-3deg)}}
@@ -162,10 +163,12 @@ dialog{width:min(500px,calc(100% - 30px));max-height:calc(100% - 28px);border:1p
       <div class="pet-scene" aria-hidden="true"><canvas class="pet-sprite" id="pet-sprite" width="24" height="24"></canvas></div>
       <div class="pet-body">
         <b class="pet-name" id="pet-name"></b>
+        <span class="pet-age" id="pet-age" hidden></span>
         <span class="pet-state" id="pet-state" role="status"></span>
         <div class="pet-actions">
           <button class="outline" id="feed-pet" type="button"><span data-en="Feed">喂食</span></button>
           <button class="outline" id="play-pet" type="button"><span data-en="Play">陪玩</span></button>
+          <button class="outline" id="hear-pet" type="button"><span data-en="Call">听叫声</span></button>
         </div>
       </div>
     </div>
@@ -212,6 +215,7 @@ dialog{width:min(500px,calc(100% - 30px));max-height:calc(100% - 28px);border:1p
     <li><b>iPhone</b>  <span data-en="Open the HTTPS link in Safari, tap Share, then Add to Home Screen. Turn on Open as Web App.">用 Safari 打开 HTTPS 链接，点分享，再点「添加到主屏幕」和「作为 Web App 打开」。</span></li>
     <li><b>Android</b> <span data-en="Open in Chrome, then choose Install app or Add to Home screen from the browser menu.">用 Chrome 打开，在菜单中点「安装应用」或「添加到主屏幕」。</span></li>
   </ol>
+  <p class="modal-note"><span data-en="On iPhone, add Apple’s Weather widget next to the Shunlu icon on your Home Screen.">iPhone 可以把苹果「天气」小组件放在 Shunlu 图标旁边。</span> <a href="https://support.apple.com/zh-cn/guide/iphone/iph8bf15cb61/ios" target="_blank" rel="noopener"><span data-en="Add Apple Weather widget ↗">苹果天气小组件设置 ↗</span></a></p>
   <h3 class="install-subhead"><span data-en="Say “Hey Siri, My Work Commute”">对 Siri 说「顺路去上班」</span></h3>
   <p class="modal-note"><span data-en="Create a shortcut named My Work Commute. Get travel time and weather, add Speak Text with those results and your estimated arrival, then Show Directions. Choose an English voice.">在 iPhone「快捷指令」里创建同名指令。获取旅行时间和天气后，加「朗读文本」，再加「显示路线」。把预计到达和天气插入朗读文本，语音选 English 即可英文播报。</span></p>
   <p class="modal-note"><span data-en="You can also add the shortcut to your Home Screen.">设置好后，还可以把这条指令直接加到主屏幕。</span></p>
@@ -292,6 +296,7 @@ const english = {
   '详细信息':'View details','返回通勤卡':'Back to quick view',
   '领养宠物':'Adopt a pet','选择宠物':'Choose pet','猫咪':'Cat','小狗':'Dog','会飞的金鱼':'Flying goldfish',
   '刚吃过零食！':'Just had a snack!','玩得很开心！':'Had fun playing!','想吃点零食':'Ready for a snack','很开心':'Happy','吃饱啦':'Well fed',
+  '幼年':'Young','成年':'Grown','次照顾':'care actions','喵！':'Meow!','汪！':'Woof!',
   '无法播报。请检查设备的语音设置。':'Could not play speech. Check your device’s voice settings.'
 };
 const languageKey = 'shunlu-language-v1';
@@ -339,14 +344,22 @@ let speech = null;
 const cents = value => Number.isFinite(value) ? Math.round(value) + '°' : '—';
 const petKey = 'shunlu-pets-v1';
 const petNames = {cat:'猫咪',dog:'小狗',fish:'会飞的金鱼'};
+const careToGrow = 3;
+const hungerDelay = 16 * 60 * 60 * 1000;
+const petAudio = {meow:'./meow.mp3',bark:'./bark.mp3'};
+const lastHungerCall = {};
 let pets = {active:null,adopted:{}};
 let petReaction = '';
 let petTimer;
+let activePetAudio = null;
+let petAudioEnabled = false;
 try {
   const saved = JSON.parse(localStorage.getItem(petKey));
   for (const kind of Object.keys(petNames)) {
     const care = saved?.adopted?.[kind];
-    if (care && Number.isFinite(care.fedAt) && Number.isFinite(care.playedAt)) pets.adopted[kind] = care;
+    if (!care || !Number.isFinite(care.fedAt) || !Number.isFinite(care.playedAt)) continue;
+    const count = Number.isInteger(care.count) && care.count >= 0 ? care.count : Number(care.fedAt > 0) + Number(care.playedAt > 0);
+    pets.adopted[kind] = {fedAt:care.fedAt,playedAt:care.playedAt,count:Math.min(count,careToGrow)};
   }
   if (Object.hasOwn(pets.adopted,saved?.active)) pets.active = saved.active;
 } catch {}
@@ -931,10 +944,41 @@ function renderPets() {
   room.dataset.reacting = String(Boolean(petReaction));
   $('pet-name').textContent = tr(petNames[kind]);
   const care = pets.adopted[kind];
-  const hungry = Date.now() - care.fedAt > 16 * 60 * 60 * 1000;
+  const grown = care.count >= careToGrow;
+  $('pet-age').hidden = kind === 'fish';
+  $('hear-pet').hidden = kind === 'fish';
+  $('pet-age').textContent = grown ? tr('成年') : tr('幼年') + ' · ' + care.count + '/' + careToGrow + ' ' + tr('次照顾');
+  const hungry = Date.now() - care.fedAt >= hungerDelay;
   const happy = Date.now() - care.playedAt < 12 * 60 * 60 * 1000;
   $('pet-state').textContent = tr(petReaction || (hungry ? '想吃点零食' : happy ? '很开心' : '吃饱啦'));
   paintPet(kind);
+}
+function playPetCall(hungerOnly) {
+  const kind = pets.active;
+  if (!petAudioEnabled || document.hidden || !kind || kind === 'fish') return;
+  const care = pets.adopted[kind];
+  const sound = care.count >= careToGrow ? 'bark' : 'meow';
+  const occurrence = care.fedAt + ':' + sound;
+  const hungry = Date.now() - care.fedAt >= hungerDelay;
+  if (hungerOnly && (!hungry || lastHungerCall[kind] === occurrence)) return;
+  activePetAudio?.pause();
+  const audio = new Audio(petAudio[sound]);
+  audio.volume = 0.4;
+  activePetAudio = audio;
+  if (hungry) lastHungerCall[kind] = occurrence;
+  if (!hungerOnly || !petReaction) {
+    clearTimeout(petTimer);
+    petReaction = sound === 'meow' ? '喵！' : '汪！';
+    renderPets();
+    petTimer = setTimeout(()=>{
+      petReaction = '';
+      renderPets();
+    },1800);
+  }
+  audio.play().catch(error=>{
+    if (hungry && lastHungerCall[kind] === occurrence) delete lastHungerCall[kind];
+    if (error.name === 'NotAllowedError') petAudioEnabled = false;
+  });
 }
 function showPetChoices(open) {
   $('pet-choices').hidden = !open;
@@ -947,13 +991,17 @@ for (const kind of Object.keys(petNames)) {
   choice.dataset.species = kind;
   choice.addEventListener('click',()=>{
     clearTimeout(petTimer);
+    activePetAudio?.pause();
+    activePetAudio = null;
     petReaction = '';
     pets.active = kind;
-    pets.adopted[kind] ||= {fedAt:0,playedAt:0};
+    pets.adopted[kind] ||= {fedAt:0,playedAt:0,count:0};
     savePets();
     showPetChoices(false);
     renderPets();
     $('choose-pet').focus();
+    petAudioEnabled = true;
+    playPetCall(true);
   });
   $('pet-choices').append(choice);
 }
@@ -961,7 +1009,9 @@ $('choose-pet').addEventListener('click',()=>showPetChoices($('pet-choices').hid
 function careForPet(field,reaction) {
   if (!pets.active) return;
   clearTimeout(petTimer);
-  pets.adopted[pets.active][field] = Date.now();
+  const care = pets.adopted[pets.active];
+  care[field] = Date.now();
+  care.count = Math.min(care.count + 1,careToGrow);
   petReaction = reaction;
   savePets();
   renderPets();
@@ -969,9 +1019,15 @@ function careForPet(field,reaction) {
     petReaction = '';
     renderPets();
   },1800);
+  petAudioEnabled = true;
+  playPetCall(true);
 }
 $('feed-pet').addEventListener('click',()=>careForPet('fedAt','刚吃过零食！'));
 $('play-pet').addEventListener('click',()=>careForPet('playedAt','玩得很开心！'));
+$('hear-pet').addEventListener('click',()=>{
+  petAudioEnabled = true;
+  playPetCall(false);
+});
 
 function openSettings() {
   const config = settings;
@@ -1180,9 +1236,14 @@ applyLanguage();
 refreshRoute({locate:Boolean(settings && !settings.home)});
 refreshWeather();
 setInterval(renderTime,15000);
+setInterval(()=>{
+  if (document.hidden || !pets.active) return;
+  renderPets();
+  playPetCall(true);
+},60000);
 setInterval(()=>{ if (!document.hidden) refreshWeather(); },600000);
 document.addEventListener('visibilitychange',()=>{
-  if (!document.hidden) { renderTime(); refreshWeather(); renderPets(); }
+  if (!document.hidden) { renderTime(); refreshWeather(); renderPets(); playPetCall(true); }
 });
 if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]')) {
   navigator.serviceWorker.register('./sw.js').catch(()=>{});

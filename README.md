@@ -6,7 +6,7 @@
 
 从主屏幕的 Shunlu 图标打开，通勤卡会同屏显示到达时间和天气。需要出发时再点 **Open directions**。点 **View details** 可展开路线示意、完整天气和起点信息。
 
-**Commute pets** 可以领养猫咪、小狗和会飞的金鱼。领养后可喂食、陪玩或切换宠物，每只宠物的记录保存在当前浏览器。
+**Commute pets** 可以领养猫咪、小狗和会飞的金鱼。喂食或陪玩累计三次，猫狗就会长大。幼犬饿了会喵叫，成猫饿了会汪叫。距离上次喂食 16 小时后宠物会饿。与宠物互动后，浏览器可以播放提醒，也可以点 **Call** 试听。每只宠物的成长和照顾记录保存在当前浏览器。
 
 **English quick start.** Choose **Settings**, enter your city and work address, then choose a maps app. The home screen icon opens a compact card with weather and arrival time. Tap **Open directions** when you want to navigate, **Listen** to hear the summary, or **View details** for the full dashboard. Under **Commute pets**, adopt a cat, a dog, or a flying goldfish to feed and play with.
 
@@ -16,6 +16,8 @@
 2. 点 **Settings**，填写城市和单位地址。可点 **Find place** 确认大楼和入口，起点留空时使用设备定位。可选 Apple Maps、Google Maps、高德地图和百度地图。
 3. 手机试用需要 HTTPS。将项目文件放到你自己的 GitHub 仓库，进入 **Settings → Pages → Deploy from a branch**，选择 **main / (root)**。打开 GitHub Pages 提供的链接。
 4. iPhone 用 Safari 打开，点「分享 → 添加到主屏幕」，开启「作为 Web App 打开」。Android 用 Chrome 打开，点浏览器菜单里的「安装应用」或「添加到主屏幕」。首次定位时按手机提示授权即可。源码压缩包用于部署，手机通过网站链接安装。
+
+喜欢苹果天气界面时，可以把 iPhone 自带的「天气」小组件放在 Shunlu 图标旁边。Shunlu 卡片里的天气数据来自 Open-Meteo，可直接用于通勤播报。[苹果天气小组件设置](https://support.apple.com/zh-cn/guide/iphone/iph8bf15cb61/ios)
 
 基础试用无需账号或 API Key。页面打开时获取天气，停留在前台时每 10 分钟检查更新。驾车、步行和骑行的页面内 ETA 是路网估算。公交可设常用耗时，实时路线、换乘和路况由手机地图展示。地址服务无法确定坐标时，高德入口会打开单位地点搜索。优先填写大楼名或园区名，再选择地图候选。
 
@@ -62,6 +64,7 @@
 
 - 地点搜索用 Photon，路网估算用 FOSSGIS 的 OSRM，地图数据由 OpenStreetMap 贡献者提供。天气使用 Open-Meteo。
 - `weather.jpg` 是用内置 imagegen 工具生成的街景，用作天气卡片图像。
+- 宠物音效使用 Wikimedia Commons 的 CC0 录音，猫叫为 George Miquilena，狗叫为 Edo.pt2。[猫叫原录音](https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra_joven.ogg) · [狗叫原录音](https://commons.wikimedia.org/wiki/File:Ladrido_perro.ogg)
 
 <details>
 <summary>街景生成提示词</summary>
