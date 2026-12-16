@@ -4,7 +4,11 @@
 
 默认界面是英文。顶部的 **EN / 中文** 可以随时切换，浏览器会记住语言和地址设置。点 **Listen**（中文界面为「播报」）可听预计到达时间、耗时、天气和降雨概率。播报跟随当前界面语言，使用手机浏览器的语音，可随时点 **Stop** 停止。
 
-**English quick start.** Choose **Settings**, enter your city and work address, then choose a maps app. Tap **Open directions** to start the commute or **Listen** to hear the summary. To install the phone version, open its published HTTPS link in Safari or Chrome and add it to your Home Screen.
+从主屏幕的 Shunlu 图标打开，通勤卡会同屏显示到达时间和天气。需要出发时再点 **Open directions**。点 **View details** 可展开路线示意、完整天气和起点信息。
+
+**Commute pets** 可以领养猫咪、小狗和会飞的金鱼。领养后可喂食、陪玩或切换宠物，每只宠物的记录保存在当前浏览器。
+
+**English quick start.** Choose **Settings**, enter your city and work address, then choose a maps app. The home screen icon opens a compact card with weather and arrival time. Tap **Open directions** when you want to navigate, **Listen** to hear the summary, or **View details** for the full dashboard. Under **Commute pets**, adopt a cat, a dog, or a flying goldfish to feed and play with.
 
 ## 免费试用
 
@@ -50,7 +54,7 @@
 
 ## GitHub 和版权
 
-确认你有权发布的文件，把 `LICENSE-MIT.template` 里的 `[版权所有人姓名或主体]` 换成你的真实姓名或公司主体，再将文件改名为 `LICENSE` 后公开仓库。MIT 授权保留版权声明，也允许他人使用、修改和销售已开源的代码。你仍可经营自己的收费托管服务。开源授权覆盖的范围可选为公开的前端代码和说明，独立的后台、用户数据与密钥保存在私有仓库中。
+如果决定发布 MIT 许可，把随项目附带的 MIT 草案里的 `[版权所有人姓名或主体]` 换成你的真实姓名或公司主体，再将文件改名为 `LICENSE`。MIT 授权保留版权声明，也允许他人使用、修改和销售已开源的代码。你仍可经营自己的收费托管服务。开源授权覆盖的范围可选为公开的前端代码和说明，独立的后台、用户数据与密钥保存在私有仓库中。
 
 [MIT 许可证](https://opensource.org/license/mit)
 

@@ -33,9 +33,65 @@ dialog{width:min(500px,calc(100% - 30px));max-height:calc(100% - 28px);border:1p
 .stat-label{white-space:normal;line-height:1.25}.stat-label span:first-child{flex:none}.weather-stat span{white-space:normal}.nav-provider{flex:none}.nav-provider .icon{display:none}
 @media(max-width:640px){.header-actions .install-caption{display:none}.header-actions .quiet .icon{display:inline-block}.header-actions .quiet{padding:8px}.intro h1{font-size:clamp(32px,9vw,40px)}.language-choice{padding-inline:4px}.nav-provider{font-size:10px}.voice-toggle{min-width:70px;font-size:12px}.commute-actions .navigate{padding-inline:9px;gap:6px}.commute-actions .navigate>.icon{width:18px}.lookup-row button{font-size:12px}}
 @media(max-width:350px){.nav-provider{display:none}}
+.view-toggle{display:flex;justify-content:center;margin:12px 0 0}
+.view-toggle button{min-height:40px;padding:7px 14px}
+.view-toggle .icon{width:15px;height:15px}
+.view-toggle [aria-expanded=true] .icon{transform:rotate(180deg)}
+.quick-view .frame{max-width:540px}
+.quick-view .intro{padding-top:26px;padding-bottom:15px}
+.quick-view .intro h1{font-size:clamp(32px,7vw,52px)}
+.quick-view #intro-copy,.quick-view .route-map,.quick-view .stop:first-child{display:none}
+.quick-view .dashboard,.quick-view .route-grid{display:block}
+.quick-view .route-grid{min-height:0}
+.quick-view .modes{margin:12px 0 8px}
+.quick-view .stops{padding:0}
+.quick-view .stop{min-height:43px}
+.quick-view .etas{margin-top:11px}
+.quick-view .weather{min-height:0;margin:4px 0 11px;border-radius:13px;box-shadow:none}
+.quick-view .weather:before{background-position:center 52%}
+.quick-view .weather:after{background:linear-gradient(105deg,#0b2b22f2,#10392bd9 70%,#123628b0)}
+.quick-view .weather-head{padding:10px 12px 4px}
+.quick-view .weather-head .card-title{font-size:13px;letter-spacing:0}
+.quick-view .weather-head .card-title .icon{width:15px;height:15px}
+.quick-view .weather-place{padding:3px 6px;max-width:43%}
+.quick-view .weather-body{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin:0;padding:0 12px 9px}
+.quick-view .weather-reading{min-height:43px;gap:9px}
+.quick-view .temperature{font-size:42px;letter-spacing:-.07em;margin-left:0}
+.quick-view .condition{font-size:12px;letter-spacing:0}
+.quick-view .condition .icon{width:17px;height:17px}
+.quick-view .weather-meta,.quick-view .weather-stat:not(:first-child){display:none}
+.quick-view .weather-strip{display:block;border:0;border-left:1px solid #ffffff3d;border-radius:0;background:none;padding:0 0 0 9px}
+.quick-view .weather-stat{padding:0;gap:3px}
+.quick-view .weather-foot{grid-column:1/-1;margin-top:3px}
+.quick-view .tip{margin-top:10px}
+@media(max-width:380px){.quick-view .weather-body{gap:3px 8px}}
+.pet-house{margin-top:12px;border:1px solid #dce6d9;border-radius:15px;background:#fbfcf8;color:var(--ink);padding:11px 13px}
+.pet-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pet-title{display:flex;align-items:center;gap:7px;margin:0;font-size:14px;font-weight:740}
+.pet-title .icon{width:16px;height:16px;color:#4b715c}
+.pet-house .text-button{min-height:36px;padding:6px 9px}
+.pet-choices{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0 3px}
+.pet-choices button{min-height:38px;padding:6px 10px}
+.pet-choices [aria-pressed=true]{background:#e4efdf;border-color:#c6dac5}
+.pet-room{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:center;gap:11px;margin-top:7px;border-radius:11px;overflow:hidden;background:#edf3e8}
+.pet-scene{position:relative;display:grid;place-items:center;min-height:98px;overflow:hidden;background:linear-gradient(#dfefe4 0 72%,#cbdcbf 72%)}
+.pet-scene::after{content:"";z-index:0;position:absolute;bottom:14px;width:44px;height:9px;border-radius:50%;background:#304c3225}
+.pet-room[data-species=fish] .pet-scene{background:radial-gradient(ellipse at 13% 75%,#fff 0 11%,transparent 12%),radial-gradient(ellipse at 93% 22%,#fff 0 12%,transparent 13%),linear-gradient(#d3ebe9,#edf5ea)}
+.pet-room[data-species=fish] .pet-scene::after{opacity:.4}
+.pet-sprite{position:relative;z-index:1;width:69px;height:69px;image-rendering:pixelated}
+.pet-room[data-species=fish] .pet-sprite{animation:pet-float 3s ease-in-out infinite}
+.pet-room[data-reacting=true] .pet-sprite{animation:pet-hop .55s ease both}
+.pet-body{min-width:0;padding:7px 7px 7px 0}
+.pet-name{display:block;font-weight:750;font-size:14px}
+.pet-state{display:block;color:var(--muted);min-height:17px;font-size:11px;margin:2px 0 5px}
+.pet-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.pet-actions .outline{min-height:33px;padding:5px 10px;font-size:12px}
+@keyframes pet-float{50%{transform:translateY(-8px) rotate(-3deg)}}
+@keyframes pet-hop{45%{transform:translateY(-11px) scale(1.05)}}
+@media(prefers-reduced-motion:reduce){.pet-room[data-species=fish] .pet-sprite,.pet-room[data-reacting=true] .pet-sprite{animation:none}}
 </style>
 </head>
-<body>
+<body class="quick-view">
 <header><div class="frame header-inner">
   <a class="brand" href="#title" aria-label="顺路首页" data-en-aria-label="Shunlu home"><span class="brand-icon" data-icon="nav"></span><strong><span data-en="Shunlu">顺路</span></strong></a>
   
@@ -65,7 +121,7 @@ dialog{width:min(500px,calc(100% - 30px));max-height:calc(100% - 28px);border:1p
           <div class="stop"><span class="stop-icon" data-icon="target"></span><div><div class="stop-label"><span data-en="Starting point">出发地</span></div><b class="stop-name" id="start-name">静安寺</b><span class="stop-address" id="start-detail">上海市静安区</span></div></div>
           <div class="stop"><span class="stop-icon" data-icon="office"></span><div><div class="stop-label"><span data-en="Work address">单位地址</span></div><b class="stop-name" id="work-name">上海中心大厦</b><span class="stop-address" id="work-detail">上海市浦东新区银城中路501号</span></div></div>
         </div>
-        <div class="route-map" aria-hidden="true"><canvas id="route-map"></canvas><span class="map-caption"><span data-en="Route sketch">路线示意</span></span></div>
+        <div class="route-map" id="route-preview" aria-hidden="true"><canvas id="route-map"></canvas><span class="map-caption"><span data-en="Route sketch">路线示意</span></span></div>
       </div>
       <div class="etas" aria-live="polite">
         <div class="stat"><div class="stat-label"><span data-icon="clock"></span><span data-en="Est. arrival">预计到达</span></div><div class="stat-value" id="arrive">—</div></div>
@@ -73,12 +129,12 @@ dialog{width:min(500px,calc(100% - 30px));max-height:calc(100% - 28px);border:1p
         <div class="stat"><div class="stat-label"><span data-icon="pin"></span><span data-en="Distance">路线距离</span></div><div class="stat-value"><span id="distance">—</span><small id="distance-unit" hidden><span data-en="km">公里</span></small></div></div>
       </div>
       <div class="route-note"><span id="route-note" role="status"></span><button id="refresh-route" type="button" hidden><span data-en="Refresh route">更新路线</span></button></div>
-      <div class="commute-actions"><a class="navigate" id="navigate" target="_blank" rel="noopener noreferrer"><span data-icon="nav"></span><span id="nav-label">一键导航</span><span class="nav-provider"><span id="provider-label">高德地图</span><span data-icon="external"></span></span></a>
+      <div class="commute-actions" id="commute-actions"><a class="navigate" id="navigate" target="_blank" rel="noopener noreferrer"><span data-icon="nav"></span><span id="nav-label">一键导航</span><span class="nav-provider"><span id="provider-label">高德地图</span><span data-icon="external"></span></span></a>
         <button class="outline voice-toggle" id="listen" type="button" aria-pressed="false"><span id="voice-icon" data-icon="speaker"></span><span id="voice-label">Listen</span></button>
       </div>
       <p id="voice-status" class="voice-status" role="status" hidden></p>
     </section>
-    <section class="card weather" aria-labelledby="weather-title">
+    <section class="card weather" id="commute-weather" aria-labelledby="weather-title">
       <div class="weather-head">
         <h2 class="card-title" id="weather-title"><span data-icon="cloud-sun"></span><span data-en="Commute weather">通勤天气</span></h2>
         <span class="weather-place"><span data-icon="pin"></span><span id="weather-city">上海市</span></span>
@@ -95,6 +151,25 @@ dialog{width:min(500px,calc(100% - 30px));max-height:calc(100% - 28px);border:1p
       </div>
     </section>
   </div>
+  <div class="view-toggle"><button class="text-button" id="view-toggle" type="button" aria-expanded="false" aria-controls="route-preview commute-weather"><span data-icon="chevron"></span><span id="view-label">详细信息</span></button></div>
+  <section class="pet-house" aria-labelledby="pet-title">
+    <div class="pet-head">
+      <h2 class="pet-title" id="pet-title"><span data-icon="paw"></span><span data-en="Commute pets">通勤宠物</span></h2>
+      <button class="text-button" id="choose-pet" type="button" aria-expanded="false" aria-controls="pet-choices"><span id="pet-choice-label">领养宠物</span></button>
+    </div>
+    <div class="pet-choices" id="pet-choices" role="group" aria-label="宠物" data-en-aria-label="Pets" hidden></div>
+    <div class="pet-room" id="pet-room" hidden>
+      <div class="pet-scene" aria-hidden="true"><canvas class="pet-sprite" id="pet-sprite" width="24" height="24"></canvas></div>
+      <div class="pet-body">
+        <b class="pet-name" id="pet-name"></b>
+        <span class="pet-state" id="pet-state" role="status"></span>
+        <div class="pet-actions">
+          <button class="outline" id="feed-pet" type="button"><span data-en="Feed">喂食</span></button>
+          <button class="outline" id="play-pet" type="button"><span data-en="Play">陪玩</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
   <aside class="tip" id="setup-tip"><span data-icon="pin"></span><span><span data-en="Save your work address once for one-tap directions.">设置一次单位地址，下次点「一键导航」就能出发。</span></span><button type="button" data-settings><span data-en="Set up commute">设置我的通勤</span> <span aria-hidden="true">→</span></button></aside>
   <footer class="footer">
     <span><span data-en="Shunlu · Commute planner">顺路 · 通勤工具</span></span>
@@ -169,6 +244,8 @@ const icons = {
   drop:'<path d="M12 3s6 7.1 6 11a6 6 0 1 1-12 0c0-3.9 6-11 6-11Z"/>',
   wind:'<path d="M3 8h12c3 0 3-4 0-4m-12 8h16c3 0 3 4 0 4m-16 0h8c3 0 3 4 0 4"/>',
   speaker:'<path d="M4 9h4l4-4v14l-4-4H4Zm11 0a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/>',
+  chevron:'<path d="m6 9 6 6 6-6"/>',
+  paw:'<ellipse cx="6" cy="9" rx="2" ry="2.8"/><ellipse cx="10" cy="5.5" rx="1.8" ry="2.6"/><ellipse cx="15" cy="5.5" rx="1.8" ry="2.6"/><ellipse cx="19" cy="9" rx="2" ry="2.8"/><path d="M7 17c0-2 2.9-5 5.5-5s5.5 3 5.5 5c0 1.6-1 2.7-2.5 2.7-1.2 0-2.2-.6-3-.6s-1.8.6-3 .6C8 19.7 7 18.6 7 17Z"/>',
   stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
   close:'<path d="m6 6 12 12M18 6 6 18"/>'
 };
@@ -212,6 +289,9 @@ const english = {
   '请填写城市和单位地址。':'Enter a city and a work address.',
   '请输入经度和纬度，用逗号分隔。':'Enter longitude and latitude separated by a comma.',
   '播报':'Listen','停止':'Stop','此浏览器没有可用的语音播报。':'Speech playback is unavailable in this browser.',
+  '详细信息':'View details','返回通勤卡':'Back to quick view',
+  '领养宠物':'Adopt a pet','选择宠物':'Choose pet','猫咪':'Cat','小狗':'Dog','会飞的金鱼':'Flying goldfish',
+  '刚吃过零食！':'Just had a snack!','玩得很开心！':'Had fun playing!','想吃点零食':'Ready for a snack','很开心':'Happy','吃饱啦':'Well fed',
   '无法播报。请检查设备的语音设置。':'Could not play speech. Check your device’s voice settings.'
 };
 const languageKey = 'shunlu-language-v1';
@@ -257,6 +337,19 @@ let dayFormat;
 let weatherDisplay = {data:demoWeather,kind:'sample'};
 let speech = null;
 const cents = value => Number.isFinite(value) ? Math.round(value) + '°' : '—';
+const petKey = 'shunlu-pets-v1';
+const petNames = {cat:'猫咪',dog:'小狗',fish:'会飞的金鱼'};
+let pets = {active:null,adopted:{}};
+let petReaction = '';
+let petTimer;
+try {
+  const saved = JSON.parse(localStorage.getItem(petKey));
+  for (const kind of Object.keys(petNames)) {
+    const care = saved?.adopted?.[kind];
+    if (care && Number.isFinite(care.fedAt) && Number.isFinite(care.playedAt)) pets.adopted[kind] = care;
+  }
+  if (Object.hasOwn(pets.adopted,saved?.active)) pets.active = saved.active;
+} catch {}
 
 function restore() {
   try {
@@ -769,6 +862,117 @@ $('listen').addEventListener('click',()=>{
   }
 });
 
+function paintPet(kind) {
+  const ctx = $('pet-sprite').getContext('2d');
+  ctx.clearRect(0,0,24,24);
+  const box = (color,x,y,w,h)=>{
+    ctx.fillStyle = color;
+    ctx.fillRect(x,y,w,h);
+  };
+  const shape = (color,points)=>{
+    ctx.beginPath();
+    for (const [x,y] of points) ctx.lineTo(x,y);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
+  if (kind === 'cat') {
+    shape('#754b3a',[[4,4],[8,4],[9,7],[14,7],[15,4],[19,4],[19,9],[20,9],[20,15],[18,15],[18,18],[21,18],[21,14],[23,14],[23,21],[19,21],[19,23],[5,23],[5,16],[3,16],[3,9],[4,9]]);
+    shape('#e89952',[[5,5],[7,5],[8,8],[15,8],[16,5],[18,5],[18,10],[19,10],[19,14],[17,14],[17,19],[22,19],[22,15],[22,20],[18,20],[18,22],[6,22],[6,15],[4,15],[4,10],[5,10]]);
+    box('#f6bd70',6,10,11,12);
+    box('#ffead1',8,14,7,6);
+    box('#fac3a2',6,6,1,2);
+    box('#fac3a2',17,6,1,2);
+    box('#a3643d',10,8,1,3);
+    box('#a3643d',13,8,1,3);
+    box('#3e3228',7,12,2,2);
+    box('#3e3228',15,12,2,2);
+    box('#a95556',11,15,2,1);
+    box('#754b3a',11,21,1,2);
+  } else if (kind === 'dog') {
+    shape('#584237',[[5,4],[10,4],[10,5],[15,5],[15,4],[20,4],[22,8],[22,14],[19,14],[19,18],[21,18],[21,21],[18,21],[18,23],[6,23],[6,17],[4,17],[4,14],[2,14],[2,8]]);
+    shape('#edc295',[[6,6],[18,6],[20,9],[20,13],[18,13],[18,16],[16,16],[16,19],[20,19],[20,20],[17,20],[17,22],[7,22],[7,16],[5,16],[5,12],[4,12],[4,9]]);
+    shape('#ae724f',[[5,5],[8,5],[8,9],[6,14],[3,14],[3,8]]);
+    shape('#ae724f',[[17,5],[20,5],[21,8],[21,14],[18,14],[16,9]]);
+    box('#fff0dc',8,13,9,7);
+    box('#4c3831',7,11,2,2);
+    box('#4c3831',16,11,2,2);
+    box('#4c3831',11,14,3,2);
+    box('#d77d7a',12,17,2,2);
+    box('#7a5443',11,21,1,2);
+  } else {
+    shape('#fff4d7',[[10,9],[10,6],[13,2],[17,2],[17,4],[15,4],[15,7],[13,10]]);
+    shape('#a7522e',[[5,6],[12,6],[15,8],[17,8],[20,5],[23,5],[22,10],[20,12],[22,14],[23,19],[20,19],[16,16],[14,18],[5,18],[5,16],[3,16],[3,14],[2,14],[2,10],[3,10],[3,8],[5,8]]);
+    shape('#f59042',[[5,7],[12,7],[15,9],[17,9],[20,6],[22,6],[21,10],[19,12],[21,14],[22,18],[20,18],[16,15],[14,17],[5,17],[5,15],[4,15],[4,13],[3,13],[3,10],[4,10],[4,9],[5,9]]);
+    shape('#ffc566',[[5,13],[13,13],[15,14],[13,17],[6,17],[6,15],[5,15]]);
+    box('#ffda85',6,8,5,2);
+    box('#fff1d1',5,9,3,4);
+    box('#3e3228',5,10,2,2);
+    box('#e87139',11,11,3,2);
+    box('#fff1d1',1,4,2,2);
+    box('#fff1d1',4,2,1,1);
+  }
+}
+
+function savePets() {
+  try { localStorage.setItem(petKey,JSON.stringify(pets)); } catch {}
+}
+function renderPets() {
+  const kind = pets.active;
+  const room = $('pet-room');
+  room.hidden = !kind;
+  $('pet-choice-label').textContent = tr(kind ? '选择宠物' : '领养宠物');
+  for (const button of $('pet-choices').children) {
+    button.textContent = tr(petNames[button.dataset.species]);
+    button.setAttribute('aria-pressed',String(button.dataset.species === kind));
+  }
+  if (!kind) return;
+  room.dataset.species = kind;
+  room.dataset.reacting = String(Boolean(petReaction));
+  $('pet-name').textContent = tr(petNames[kind]);
+  const care = pets.adopted[kind];
+  const hungry = Date.now() - care.fedAt > 16 * 60 * 60 * 1000;
+  const happy = Date.now() - care.playedAt < 12 * 60 * 60 * 1000;
+  $('pet-state').textContent = tr(petReaction || (hungry ? '想吃点零食' : happy ? '很开心' : '吃饱啦'));
+  paintPet(kind);
+}
+function showPetChoices(open) {
+  $('pet-choices').hidden = !open;
+  $('choose-pet').setAttribute('aria-expanded',String(open));
+}
+for (const kind of Object.keys(petNames)) {
+  const choice = document.createElement('button');
+  choice.type = 'button';
+  choice.className = 'outline';
+  choice.dataset.species = kind;
+  choice.addEventListener('click',()=>{
+    clearTimeout(petTimer);
+    petReaction = '';
+    pets.active = kind;
+    pets.adopted[kind] ||= {fedAt:0,playedAt:0};
+    savePets();
+    showPetChoices(false);
+    renderPets();
+    $('choose-pet').focus();
+  });
+  $('pet-choices').append(choice);
+}
+$('choose-pet').addEventListener('click',()=>showPetChoices($('pet-choices').hidden));
+function careForPet(field,reaction) {
+  if (!pets.active) return;
+  clearTimeout(petTimer);
+  pets.adopted[pets.active][field] = Date.now();
+  petReaction = reaction;
+  savePets();
+  renderPets();
+  petTimer = setTimeout(()=>{
+    petReaction = '';
+    renderPets();
+  },1800);
+}
+$('feed-pet').addEventListener('click',()=>careForPet('fedAt','刚吃过零食！'));
+$('play-pet').addEventListener('click',()=>careForPet('playedAt','玩得很开心！'));
+
 function openSettings() {
   const config = settings;
   $('city').value = config?.city || '';
@@ -927,6 +1131,8 @@ function applyLanguage() {
   renderTime();
   renderWeather();
   renderVoice();
+  renderView(!document.body.classList.contains('quick-view'));
+  renderPets();
 }
 $('language').addEventListener('change',()=>{
   language = $('language').value;
@@ -936,6 +1142,22 @@ $('language').addEventListener('change',()=>{
 });
 $('refresh-route').addEventListener('click',()=>refreshRoute({locate:!settings.home,force:true}));
 $('refresh-weather').addEventListener('click',()=>refreshWeather(true));
+function renderView(expanded) {
+  const weatherCard = $('commute-weather');
+  const actions = $('commute-actions');
+  const dashboard = actions.closest('.dashboard');
+  document.body.classList.toggle('quick-view',!expanded);
+  if (expanded && weatherCard.parentElement !== dashboard) {
+    dashboard.append(weatherCard);
+  } else if (!expanded && weatherCard.nextElementSibling !== actions) {
+    actions.before(weatherCard);
+  }
+  $('view-toggle').setAttribute('aria-expanded',String(expanded));
+  $('view-label').textContent = tr(expanded ? '返回通勤卡' : '详细信息');
+}
+$('view-toggle').addEventListener('click',()=>{
+  renderView(document.body.classList.contains('quick-view'));
+});
 $('install').addEventListener('click',()=> {
   $('local-install').hidden = location.protocol !== 'file:';
   $('install-pwa').hidden = !installPrompt;
@@ -960,7 +1182,7 @@ refreshWeather();
 setInterval(renderTime,15000);
 setInterval(()=>{ if (!document.hidden) refreshWeather(); },600000);
 document.addEventListener('visibilitychange',()=>{
-  if (!document.hidden) { renderTime(); refreshWeather(); }
+  if (!document.hidden) { renderTime(); refreshWeather(); renderPets(); }
 });
 if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]')) {
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
