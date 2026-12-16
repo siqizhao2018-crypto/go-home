@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6ef">
+<meta name="description" content="Open your commute route and check your estimated arrival and weather.">
+<title>Shunlu · Commute</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<style>
+:root{color-scheme:light;--ink:#152d24;--green:#173f31;--muted:#596e62;--line:#e0e7dc;--bg:#f5f6ef;--tint:#edf4e9;--lime:#d9edab;--white:#fff;--photo:url('./weather.jpg');font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:inherit}button:disabled{cursor:wait;opacity:.65}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #438363;outline-offset:4px}[hidden]{display:none!important}
+.icon{width:20px;height:20px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.small-icon{width:17px;height:17px}
+header{border-bottom:1px solid #e5e8df;background:#fbfcf7}.frame{max-width:1160px;margin:auto;width:calc(100% - 96px)}.header-inner{height:72px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:11px;text-decoration:none}.brand-icon{width:37px;height:37px;display:grid;place-items:center;background:var(--green);color:#e2f6a8;border-radius:11px}.brand-icon .icon{width:22px;height:22px;fill:currentColor;stroke-width:1.1}.brand strong{font-size:22px;letter-spacing:.06em}.header-actions{display:flex;align-items:center;gap:10px}.quiet,.outline,.text-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-weight:650;font-size:13px;padding:10px 14px}.quiet,.text-button{background:transparent;border:1px solid transparent;color:var(--muted)}.outline{background:#fff;border:1px solid #dce4da;color:var(--green)}.quiet:hover,.text-button:hover,.outline:hover{background:#edf3e9}
+.intro{padding:38px 0 27px}.date{display:flex;align-items:center;gap:7px;color:#4a6959;font-size:13px;font-weight:650;letter-spacing:.04em}.date .icon{width:16px;height:16px}h1{font-size:clamp(37px,4.25vw,60px);font-weight:800;letter-spacing:-.07em;line-height:1.1;margin:12px 0}.intro p{font-size:15px;color:var(--muted);margin:0;line-height:1.6}
+.dashboard{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px}.card{border-radius:23px;overflow:hidden}.commute{border:1px solid #e1e8dd;background:white;padding:24px;box-shadow:0 6px 22px #1f372108;min-width:0}.card-head,.weather-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.card-title{display:flex;align-items:center;gap:10px;margin:0;font-size:20px;font-weight:750;letter-spacing:-.04em}.title-icon{height:35px;width:35px;background:#edf4e8;color:#2d664c;border-radius:10px;display:grid;place-items:center}.status{background:#f1f4ec;padding:6px 10px;border-radius:50px;color:#4f6859;font-size:11px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}.status:before{content:"";height:6px;width:6px;border-radius:100%;background:#75a063}.status.demo{background:#f6f0da;color:#6a5a23}.status.demo:before{background:#af903b}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);background:#f2f5ee;border:1px solid #eef1e9;border-radius:12px;padding:4px;margin:17px 0;gap:4px}.modes button{min-width:0;white-space:nowrap;padding:8px 3px;border:1px solid transparent;background:none;border-radius:8px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:650}.modes button[aria-pressed=true]{background:#fff;border-color:#e5ece0;color:#215137;box-shadow:0 1px 3px #24402613}.modes button:hover{color:#164b31}.modes .icon{width:17px;height:17px}
+.route-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,.82fr);gap:14px;min-height:130px}.stops{padding:4px 0;align-self:center;min-width:0}.stop{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;align-items:center;min-height:55px}.stop:first-child{margin-bottom:9px}.stop:first-child:after{content:"";position:absolute;height:24px;left:16px;top:43px;border-left:1px dashed #acc3af}.stop-icon{width:34px;height:34px;place-items:center;display:grid;z-index:1;color:#407257;background:#eff5eb;border-radius:50%}.stop:nth-child(2) .stop-icon{color:#fff;background:#2d664c}.stop-icon .icon{width:17px;height:17px}.stop-label{font-size:11px;color:#687c6d;font-weight:600;line-height:1.35}.stop-name{display:block;font-size:16px;font-weight:730;margin-top:3px;overflow-wrap:anywhere}.stop-address{display:block;color:var(--muted);font-size:11px;margin-top:3px;overflow-wrap:anywhere;line-height:1.45}.route-map{position:relative;overflow:hidden;min-height:130px;border:1px solid #e6edde;border-radius:13px;background:#eaf0e5}.route-map canvas{width:100%;height:100%;position:absolute;inset:0}.map-caption{position:absolute;bottom:8px;right:8px;font-size:10px;font-weight:650;background:#ffffffec;color:#4c6455;padding:3px 7px;border-radius:5px}
+.etas{display:grid;grid-template-columns:1.15fr 1fr .8fr;margin-top:16px;padding:13px 14px;background:#edf5e9;border-radius:13px;gap:12px}.stat{min-width:0}.stat:not(:first-child){border-left:1px solid #d9e6d7;padding-left:13px}.stat-label{display:flex;align-items:center;gap:5px;color:#456956;font-size:11px;font-weight:650;white-space:nowrap}.stat-label .icon{width:13px;height:13px}.stat-value{font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1;margin-top:6px;display:flex;align-items:baseline;gap:3px;font-size:clamp(20px,2.4vw,33px);font-weight:740;letter-spacing:-.055em}.stat-value small{font-size:11px;font-weight:700;letter-spacing:0}.route-note{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:27px;padding:5px 1px;color:#5a6c60;font-size:11px;line-height:1.5}.route-note button{border:0;background:transparent;color:#255e43;padding:0;font-size:11px;text-decoration:underline;flex:none}
+.navigate{display:flex;width:100%;align-items:center;gap:10px;justify-content:center;background:#1c4b37;border:1px solid #1c4b37;color:#fff;border-radius:12px;min-height:53px;padding:12px 18px;font-size:16px;font-weight:750;letter-spacing:.035em;text-decoration:none}.navigate:hover{background:#153b2b}.navigate .icon{color:#def3ad;width:21px;height:21px}.nav-provider{margin-left:auto;font-size:11px;letter-spacing:0;font-weight:550;color:#dceade;display:flex;align-items:center;gap:6px}.nav-provider .icon{width:14px;height:14px}
+.weather{position:relative;color:#fff;background:#23473e;isolation:isolate;display:flex;flex-direction:column;min-height:430px;box-shadow:0 6px 22px #1f372110}.weather:before,.weather:after{content:"";position:absolute;inset:0;z-index:-1}.weather:before{background:var(--photo) center 44%/cover}.weather:after{background:linear-gradient(180deg,#0c2821ba 0%,#102f2238 24%,#12362808 42%,#09261fa8 62%,#0b261ef0 92%)}.weather-head{padding:24px 23px}.weather-head .card-title{font-size:18px;gap:7px}.weather-head .card-title .icon{width:19px;height:19px;color:#f1f9d7}.weather-place{max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#16372ed9;border:1px solid #ffffff38;padding:6px 9px;border-radius:50px;font-size:11px;font-weight:650}.weather-place .icon{width:13px;height:13px;margin-right:2px}
+.weather-body{margin-top:auto;padding:0 23px 21px}.weather-reading{display:flex;align-items:center;gap:15px;min-height:86px}.temperature{font-size:clamp(66px,7.4vw,100px);letter-spacing:-.09em;font-weight:650;line-height:.9;font-variant-numeric:tabular-nums;margin-left:-4px}.condition{display:grid;gap:5px;line-height:1.4;font-size:14px;letter-spacing:.03em}.condition .icon{width:25px;height:25px;color:#e4f4ac;stroke-width:1.5}.condition strong{max-width:145px}.weather-meta{font-size:12px;color:#e4ede0;margin:8px 0 13px;min-height:20px}.weather-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border:1px solid #ffffff39;background:#143428d4;border-radius:12px;padding:12px 9px}.weather-stat{display:grid;gap:6px;padding:0 7px}.weather-stat:not(:first-child){border-left:1px solid #ffffff34}.weather-stat span{display:flex;align-items:center;gap:4px;font-size:11px;color:#e2ebdc;white-space:nowrap}.weather-stat .icon{width:13px;height:13px}.weather-stat b{font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}.weather-foot{color:#e5efe1;font-size:10px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:6px;line-height:1.4}.weather-foot button{padding:0;color:#fff;background:none;border:none;font-size:11px;white-space:nowrap}.weather-foot button:hover{text-decoration:underline}
+.tip{margin-top:16px;display:flex;align-items:center;gap:10px;border-radius:13px;padding:11px 14px;background:#eaf0e3;color:#355b45;font-size:13px;line-height:1.7}.tip .icon{width:17px;height:17px}.tip button{margin-left:auto;white-space:nowrap;color:#235840;border:0;background:none;font-weight:720;font-size:12px;padding:3px}.tip button:hover{text-decoration:underline}.footer{padding:18px 0 24px;color:#5a6e61;font-size:11px;display:flex;gap:8px 15px;flex-wrap:wrap;line-height:1.5}.footer a:hover{color:var(--green)}
+dialog{width:min(500px,calc(100% - 30px));max-height:calc(100% - 28px);border:1px solid #dbe6d9;border-radius:20px;color:var(--ink);background:#fff;padding:22px;box-shadow:0 24px 90px #102a2455}dialog::backdrop{background:#18352888;backdrop-filter:blur(3px)}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.modal-head h2{font-size:22px;margin:0}.close{background:#f0f3eb;color:var(--green);border:0;border-radius:9px;padding:8px;display:grid;place-items:center}.form-grid{display:grid;gap:13px}.field{display:grid;gap:6px;min-width:0}.field>label{font-size:13px;font-weight:740}.field small,.modal-note,.form-status{color:var(--muted);font-size:12px;line-height:1.6;margin:0}.field input,.field select{min-width:0;width:100%;border:1px solid #d9e5d8;border-radius:9px;background:#fbfcf9;color:var(--ink);padding:10px 11px;font-size:16px}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lookup-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.lookup-row button{padding:6px 10px}.choices{display:grid;gap:4px;max-height:145px;overflow:auto}.choices button{text-align:left;padding:8px 10px;border:1px solid var(--line);background:#f4f8f0;border-radius:8px;color:var(--ink);font-size:12px}.choices button:hover{background:#e8f2e5}.choices button small{display:block}.more{font-size:13px;border-top:1px solid var(--line);padding-top:11px}.more summary{cursor:pointer;color:#335f46;font-weight:680}.more .field-row{margin-top:10px}.save{margin-top:2px;justify-content:center}.install-steps{padding-left:21px;font-size:14px;line-height:1.8}.install-steps li{padding:3px 0}.install-subhead{font-size:15px;margin:18px 0 4px}
+@media(max-width:850px){.frame{width:calc(100% - 48px)}.dashboard{gap:14px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.commute{padding:17px}.route-grid{grid-template-columns:minmax(0,1fr) minmax(85px,.61fr)}.weather-head{padding:19px 15px}.weather-body{padding:0 15px 18px}.weather-stat{padding:0 3px}}
+@media(max-width:640px){.frame{width:calc(100% - 30px)}.header-inner{height:61px}.header-actions{gap:3px}.header-actions button{font-size:12px;padding:8px}.brand{gap:8px}.brand strong{font-size:18px}.brand-icon{width:32px;height:32px;border-radius:9px}.intro{padding:24px 0 18px}.intro h1{font-size:40px;margin:9px 0 8px}.intro p{font-size:13px}.date{font-size:12px}.dashboard{grid-template-columns:minmax(0,1fr);gap:14px}.card{border-radius:17px}.commute{padding:14px}.card-title{font-size:17px}.title-icon{width:30px;height:30px}.modes{margin:13px 0 11px}.route-grid{grid-template-columns:minmax(0,1.3fr) minmax(94px,1fr);min-height:106px}.route-map{min-height:106px}.stop{min-height:46px}.stop:first-child{margin-bottom:3px}.stop:first-child:after{top:38px;height:17px}.stop-name{font-size:14px}.etas{margin-top:12px;padding:10px;gap:8px}.stat:not(:first-child){padding-left:8px}.stat-value{font-size:25px}.navigate{min-height:47px}.weather{min-height:325px}.weather:before{background-position:center 53%}.weather-head{padding:15px}.weather-head .card-title{font-size:16px}.weather-reading{min-height:68px}.temperature{font-size:76px}.weather-body{padding-bottom:15px}.tip{margin-top:13px}.footer{padding:12px 0 17px}}
+@media(max-width:350px){.header-actions .quiet .icon{display:none}.route-grid{gap:7px}.etas{gap:6px}.stat-value{font-size:22px}.stat:not(:first-child){padding-left:6px}.commute{padding:12px}}
+
+.language-choice{appearance:auto;background:#fbfcf7;color:var(--green);border:1px solid #dce4da;border-radius:9px;padding:8px 6px;font-size:12px;font-weight:700;cursor:pointer}
+.commute-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.commute-actions .navigate{font-size:14px;letter-spacing:0;padding-inline:11px;gap:8px}.voice-toggle{font-size:13px;white-space:nowrap;min-width:85px;padding:8px 10px}.voice-toggle[aria-pressed=true]{background:#eaf4e5;border-color:#c4dac5}.voice-toggle .icon{width:18px;height:18px}.voice-status{font-size:11px;color:var(--muted);margin:6px 0 0}
+.stat-label{white-space:normal;line-height:1.25}.stat-label span:first-child{flex:none}.weather-stat span{white-space:normal}.nav-provider{flex:none}.nav-provider .icon{display:none}
+@media(max-width:640px){.header-actions .install-caption{display:none}.header-actions .quiet .icon{display:inline-block}.header-actions .quiet{padding:8px}.intro h1{font-size:clamp(32px,9vw,40px)}.language-choice{padding-inline:4px}.nav-provider{font-size:10px}.voice-toggle{min-width:70px;font-size:12px}.commute-actions .navigate{padding-inline:9px;gap:6px}.commute-actions .navigate>.icon{width:18px}.lookup-row button{font-size:12px}}
+@media(max-width:350px){.nav-provider{display:none}}
+</style>
+</head>
+<body>
+<header><div class="frame header-inner">
+  <a class="brand" href="#title" aria-label="顺路首页" data-en-aria-label="Shunlu home"><span class="brand-icon" data-icon="nav"></span><strong><span data-en="Shunlu">顺路</span></strong></a>
+  
+  <div class="header-actions">
+    <select id="language" class="language-choice" aria-label="Language">
+      <option value="en">EN</option><option value="zh">中文</option>
+    </select>
+    <button class="quiet" id="install" type="button" aria-label="手机快捷启动" data-en-aria-label="Install on your phone"><span data-icon="phone"></span><span class="install-caption" data-en="Install">手机快捷启动</span></button>
+    <button class="outline" data-settings type="button"><span data-icon="settings"></span><span data-en="Settings">通勤设置</span></button>
+  </div>
+</div></header>
+<main class="frame">
+  <section class="intro" aria-labelledby="title">
+    <div class="date"><span data-icon="calendar"></span><time id="today"></time></div>
+    <h1 id="title"><span data-en="Ready to commute?">出发，上班去。</span></h1>
+    <p id="intro-copy"><span data-en="See your arrival time and weather before you head out.">先看看要走多久，再决定带不带伞。</span></p>
+  </section>
+  <div class="dashboard">
+    <section class="card commute" aria-labelledby="route-title">
+      <div class="card-head">
+        <h2 class="card-title" id="route-title"><span class="title-icon" data-icon="route"></span><span data-en="My commute">我的通勤</span></h2>
+        <span class="status demo" id="profile-status">示例路线</span>
+      </div>
+      <div class="modes" id="modes" role="group" aria-label="出行方式" data-en-aria-label="Travel mode"></div>
+      <div class="route-grid">
+        <div class="stops">
+          <div class="stop"><span class="stop-icon" data-icon="target"></span><div><div class="stop-label"><span data-en="Starting point">出发地</span></div><b class="stop-name" id="start-name">静安寺</b><span class="stop-address" id="start-detail">上海市静安区</span></div></div>
+          <div class="stop"><span class="stop-icon" data-icon="office"></span><div><div class="stop-label"><span data-en="Work address">单位地址</span></div><b class="stop-name" id="work-name">上海中心大厦</b><span class="stop-address" id="work-detail">上海市浦东新区银城中路501号</span></div></div>
+        </div>
+        <div class="route-map" aria-hidden="true"><canvas id="route-map"></canvas><span class="map-caption"><span data-en="Route sketch">路线示意</span></span></div>
+      </div>
+      <div class="etas" aria-live="polite">
+        <div class="stat"><div class="stat-label"><span data-icon="clock"></span><span data-en="Est. arrival">预计到达</span></div><div class="stat-value" id="arrive">—</div></div>
+        <div class="stat"><div class="stat-label"><span data-icon="hourglass"></span><span data-en="Travel time">预计耗时</span></div><div class="stat-value"><span id="duration">—</span><small id="duration-unit" hidden><span data-en="min">分钟</span></small></div></div>
+        <div class="stat"><div class="stat-label"><span data-icon="pin"></span><span data-en="Distance">路线距离</span></div><div class="stat-value"><span id="distance">—</span><small id="distance-unit" hidden><span data-en="km">公里</span></small></div></div>
+      </div>
+      <div class="route-note"><span id="route-note" role="status"></span><button id="refresh-route" type="button" hidden><span data-en="Refresh route">更新路线</span></button></div>
+      <div class="commute-actions"><a class="navigate" id="navigate" target="_blank" rel="noopener noreferrer"><span data-icon="nav"></span><span id="nav-label">一键导航</span><span class="nav-provider"><span id="provider-label">高德地图</span><span data-icon="external"></span></span></a>
+        <button class="outline voice-toggle" id="listen" type="button" aria-pressed="false"><span id="voice-icon" data-icon="speaker"></span><span id="voice-label">Listen</span></button>
+      </div>
+      <p id="voice-status" class="voice-status" role="status" hidden></p>
+    </section>
+    <section class="card weather" aria-labelledby="weather-title">
+      <div class="weather-head">
+        <h2 class="card-title" id="weather-title"><span data-icon="cloud-sun"></span><span data-en="Commute weather">通勤天气</span></h2>
+        <span class="weather-place"><span data-icon="pin"></span><span id="weather-city">上海市</span></span>
+      </div>
+      <div class="weather-body" aria-live="polite">
+        <div class="weather-reading"><div class="temperature" id="temp">22°</div><div class="condition"><span id="weather-icon" data-icon="cloud-sun"></span><strong id="condition">晴间多云</strong></div></div>
+        <p class="weather-meta" id="feels">体感 23°C · 今日 17° / 24°</p>
+        <div class="weather-strip">
+          <div class="weather-stat"><span><i data-icon="umbrella"></i><span data-en="Rain chance">降雨概率</span></span><b id="rain">10%</b></div>
+          <div class="weather-stat"><span><i data-icon="drop"></i><span data-en="Humidity">相对湿度</span></span><b id="humidity">62%</b></div>
+          <div class="weather-stat"><span><i data-icon="wind"></i><span data-en="Wind">风速</span></span><b id="wind">11 km/h</b></div>
+        </div>
+        <div class="weather-foot"><span id="weather-updated">示例天气</span><button id="refresh-weather" type="button" hidden><span data-en="Refresh ↻">刷新天气 ↻</span></button></div>
+      </div>
+    </section>
+  </div>
+  <aside class="tip" id="setup-tip"><span data-icon="pin"></span><span><span data-en="Save your work address once for one-tap directions.">设置一次单位地址，下次点「一键导航」就能出发。</span></span><button type="button" data-settings><span data-en="Set up commute">设置我的通勤</span> <span aria-hidden="true">→</span></button></aside>
+  <footer class="footer">
+    <span><span data-en="Shunlu · Commute planner">顺路 · 通勤工具</span></span>
+    <a href="https://open-meteo.com/" target="_blank" rel="noopener"><span data-en="Weather by Open-Meteo">天气 Open-Meteo</span></a>
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+    <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener"><span data-en="Report a map issue">地图纠错</span></a>
+  </footer>
+</main>
+
+<dialog id="settings-dialog" aria-labelledby="settings-title">
+  <div class="modal-head"><h2 id="settings-title"><span data-en="Set up commute">设置我的通勤</span></h2><button class="close" data-close type="button" aria-label="关闭" data-en-aria-label="Close"><span data-icon="close"></span></button></div>
+  <form id="settings-form" class="form-grid">
+    <div class="field"><label for="city"><span data-en="City">城市</span></label><input id="city" placeholder="例如 上海市" data-en-placeholder="e.g. Shanghai" required maxlength="40" list="cities"><datalist id="cities"></datalist></div>
+    <div class="field">
+      <label for="work"><span data-en="Work address">单位地址</span></label>
+      <div class="lookup-row"><input id="work" placeholder="输入楼名或详细地址" data-en-placeholder="Building or address" required maxlength="120"><button class="outline" id="lookup-work" type="button"><span data-en="Find place">匹配地点</span></button></div>
+      <p id="match-note" class="form-status" role="status"></p><div class="choices" id="matches" hidden></div>
+    </div>
+    <div class="field"><label for="home"><span data-en="Fixed start">固定起点</span> <small><span data-en="Optional">选填</span></small></label><input id="home" placeholder="留空使用手机当前位置" data-en-placeholder="Blank uses your location" maxlength="120"></div>
+    <div class="field-row">
+      <div class="field"><label for="provider"><span data-en="Maps app">打开的地图</span></label><select id="provider"><option value="amap">高德地图</option><option value="apple">Apple 地图</option><option value="baidu">百度地图</option><option value="google">Google Maps</option></select></div>
+      <div class="field"><label for="default-mode"><span data-en="Travel mode">默认出行方式</span></label><select id="default-mode"></select></div>
+    </div>
+    <details class="more"><summary><span data-en="Fallback travel time and coordinates">备用到达时间与坐标</span></summary>
+      <div class="field-row">
+        <div class="field"><label for="usual"><span data-en="Typical travel time (min)">常用耗时（分钟）</span></label><input type="number" id="usual" min="1" max="300" step="1" placeholder="例如 35" data-en-placeholder="e.g. 35"><small><span data-en="Used when a route estimate is unavailable.">路线不可用时按这个时间估算。</span></small></div>
+        <div class="field"><label for="work-point"><span data-en="Work coordinates (WGS84)">单位坐标（WGS84）</span></label><input id="work-point" inputmode="text" placeholder="经度, 纬度" data-en-placeholder="Longitude, latitude"><small><span data-en="Optional, for an exact location.">选填，用于精确定位。</span></small></div>
+      </div>
+    </details>
+    <p class="modal-note"><span data-en="Settings stay in this browser. Map and weather lookups send the relevant address or coordinates to the providers.">设置保存在这个浏览器。查询时会将地址或坐标发给地图和天气服务。</span></p>
+    <p class="form-status" id="form-status" role="status" hidden></p>
+    <button class="navigate save" type="submit"><span data-en="Save commute">保存通勤设置</span></button>
+  </form>
+</dialog>
+
+<dialog id="install-dialog" aria-labelledby="install-title">
+  <div class="modal-head"><h2 id="install-title"><span data-en="Install">手机快捷启动</span></h2><button class="close" type="button" data-close aria-label="关闭" data-en-aria-label="Close"><span data-icon="close"></span></button></div>
+  <p class="modal-note" id="local-install"><span data-en="You are viewing the local demo. To install it on your phone, first open the HTTPS version in your mobile browser.">当前为本地体验版。把项目部署到 HTTPS 后，再用手机打开同一个链接。</span></p>
+  <ol class="install-steps">
+    <li><b>iPhone</b>  <span data-en="Open the HTTPS link in Safari, tap Share, then Add to Home Screen. Turn on Open as Web App.">用 Safari 打开 HTTPS 链接，点分享，再点「添加到主屏幕」和「作为 Web App 打开」。</span></li>
+    <li><b>Android</b> <span data-en="Open in Chrome, then choose Install app or Add to Home screen from the browser menu.">用 Chrome 打开，在菜单中点「安装应用」或「添加到主屏幕」。</span></li>
+  </ol>
+  <h3 class="install-subhead"><span data-en="Say “Hey Siri, My Work Commute”">对 Siri 说「顺路去上班」</span></h3>
+  <p class="modal-note"><span data-en="Create a shortcut named My Work Commute. Get travel time and weather, add Speak Text with those results and your estimated arrival, then Show Directions. Choose an English voice.">在 iPhone「快捷指令」里创建同名指令。获取旅行时间和天气后，加「朗读文本」，再加「显示路线」。把预计到达和天气插入朗读文本，语音选 English 即可英文播报。</span></p>
+  <p class="modal-note"><span data-en="You can also add the shortcut to your Home Screen.">设置好后，还可以把这条指令直接加到主屏幕。</span></p>
+  <p class="modal-note"><a href="https://support.apple.com/zh-cn/guide/shortcuts/apd84c576f8c/ios" target="_blank" rel="noopener"><span data-en="Apple Shortcuts setup ↗">Apple 快捷指令设置方法 ↗</span></a></p>
+  <button id="install-pwa" class="navigate save" type="button" hidden><span data-en="Install app">安装到主屏幕</span></button>
+</dialog>
+<script>
+'use strict';
+const icons = {
+  nav:'<path d="M3.5 10.6 20.3 4l-5.9 16.4-2.6-7.2-8.3-2.6Z"/>',
+  external:'<path d="M7 17 17 7M7 7h10v10"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h2m3 0h2m3 0h1"/>',
+  phone:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  settings:'<path d="m9 3-.7 2.3-2 .9-2.1-.9-2 3.4 1.7 1.6v2.5l-1.7 1.6 2 3.4 2.1-.8 2 .9.7 2.1h4l.7-2.1 2-.9 2.1.8 2-3.4-1.7-1.6v-2.5l1.7-1.6-2-3.4-2.1.9-2-.9L13 3Z" transform="translate(1 .5)"/><circle cx="12" cy="12" r="3"/>',
+  route:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h8a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h8"/>',
+  car:'<path d="m5 11 1.6-4.5A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.5l1.6 4.5M5 18v2m14-2v2"/><rect x="3" y="11" width="18" height="7" rx="2"/><path d="M7 14.5h1m8 0h1"/>',
+  bus:'<rect x="4" y="3" width="16" height="16" rx="3"/><path d="M4 11h16M7 19v2m10-2v2m-9-6h1m6 0h1"/>',
+  bike:'<circle cx="5" cy="17" r="3.5"/><circle cx="19" cy="17" r="3.5"/><path d="m5 17 4-7 4 7H5m8 0 4-11h-3M7 10h4"/>',
+  walk:'<circle cx="13.2" cy="4.5" r="2"/><path d="m6 12.5 3-3 3-1.2 3 3.5 3 1m-6-4.5-1 5 3 3v4m-3-7-1.5 4-3.5 3"/>',
+  target:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
+  office:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 8h1m4 0h1m-6 4h1m4 0h1m-4 9v-4h2v4"/>',
+  pin:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  hourglass:'<path d="M6 3h12M6 21h12M8 3v3c0 3 8 9 8 12v3M16 3v3c0 3-8 9-8 12v3"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
+  moon:'<path d="M20.5 14.4a8.7 8.7 0 0 1-11-11A9 9 0 1 0 20.5 14.4Z"/>',
+  'cloud-sun':'<path d="M13 7a4 4 0 0 0-7.6 2M8 2v1M2 5l1 1m11-2-1 1M2 11h1m5 8h11a3.3 3.3 0 0 0 0-6.6h-.6a5 5 0 0 0-9.5.6H8a3 3 0 0 0 0 6Z"/>',
+  cloud:'<path d="M6 18h13a4 4 0 0 0 0-8h-.9a6 6 0 0 0-11.7 1H6a3.5 3.5 0 0 0 0 7Z"/>',
+  umbrella:'<path d="M3 13a9 9 0 0 1 18 0H3Zm9 0v6a2 2 0 0 0 4 0m-4-15V2"/>',
+  drop:'<path d="M12 3s6 7.1 6 11a6 6 0 1 1-12 0c0-3.9 6-11 6-11Z"/>',
+  wind:'<path d="M3 8h12c3 0 3-4 0-4m-12 8h16c3 0 3 4 0 4m-16 0h8c3 0 3 4 0 4"/>',
+  speaker:'<path d="M4 9h4l4-4v14l-4-4H4Zm11 0a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>'
+};
+function icon(name) {
+  return '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24">' + icons[name] + '</svg>';
+}
+document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = icon(node.dataset.icon); });
+const $ = id => document.getElementById(id);
+const modes = {
+  car: {label:'驾车', icon:'car', road:'car', profile:'driving', apple:'d', baidu:'driving', sample:[28,9.6]},
+  bus: {label:'公交', icon:'bus', apple:'r', baidu:'transit', sample:[37,8.9]},
+  ride: {label:'骑行', icon:'bike', road:'bike', profile:'cycling', apple:'c', sample:[36,8.2]},
+  walk: {label:'步行', icon:'walk', road:'foot', profile:'walking', apple:'w', baidu:'walking', sample:[104,7.6]}
+};
+const providers = {amap:'高德地图', apple:'Apple 地图', baidu:'百度地图', google:'Google Maps'};
+const preferredProvider = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'apple' : 'amap';
+const english = {
+  '高德地图':'AMap','Apple 地图':'Apple Maps','百度地图':'Baidu Maps',
+  '驾车':'Drive','公交':'Transit','骑行':'Bike','步行':'Walk',
+  '当前位置':'Current location','已获取设备定位':'Location found','出发前获取设备定位':'Location needed for ETA',
+  '我的路线':'Saved route','示例路线':'Sample route','仅本次保存':'This session only',
+  '一键导航':'Open directions','在地图中查找单位':'Find in maps',
+  '示例数据 · 仅展示通勤流程':'Sample data',
+  '路网估算 · 实时路况以手机地图为准':'Route estimate · Check your maps app for live traffic',
+  '按常用耗时估算':'Based on your typical commute','正在查找路线…':'Getting route…',
+  '公交实时路线请在地图中查看':'Open maps for live transit directions',
+  '请在设置中匹配单位地点':'Find your work location in Settings',
+  '固定起点暂未匹配，可填写附近地标':'Try a nearby landmark as your starting point',
+  '允许定位后更新路线':'Allow location to refresh this route',
+  '路线服务暂不可用':'Route service unavailable',
+  '天气待更新':'Weather pending','正在获取天气…':'Getting weather…',
+  '暂时取不到天气 · 请检查城市或网络':'Weather unavailable · Check your city or connection',
+  '气象数据':'Weather data','当地时间':'local time','刷新失败 · 显示上次数据':'Refresh failed · Last data',
+  '示例天气':'Sample weather','体感':'Feels like','今日':'Today',
+  '晴夜':'Clear night','晴':'Sunny','晴间多云':'Partly cloudy','阴':'Cloudy','有雾':'Fog',
+  '雷雨':'Thunderstorms','有雪':'Snow','阵雨':'Showers','有雨':'Rain',
+  '正在匹配地址…':'Looking up the address…','已定位单位地址。':'Work location found.',
+  '已选地点':'Selected location','选择与你的单位最相符的结果。':'Choose the result that matches your work address.',
+  '未匹配到地址，可换成大楼或园区名称再试。':'Try the building, campus, or a nearby landmark.',
+  '地址服务暂不可用。仍可保存地址，在地图里搜索。':'Address lookup is unavailable. You can still save and open the address in maps.',
+  '请填写城市和单位地址。':'Enter a city and a work address.',
+  '请输入经度和纬度，用逗号分隔。':'Enter longitude and latitude separated by a comma.',
+  '播报':'Listen','停止':'Stop','此浏览器没有可用的语音播报。':'Speech playback is unavailable in this browser.',
+  '无法播报。请检查设备的语音设置。':'Could not play speech. Check your device’s voice settings.'
+};
+const languageKey = 'shunlu-language-v1';
+let language = 'en';
+try { if (localStorage.getItem(languageKey) === 'zh') language = 'zh'; } catch {}
+const tr = value => language === 'en' && Object.hasOwn(english,value) ? english[value] : value;
+const cityCenters = {上海:[121.474,31.231],北京:[116.407,39.904],广州:[113.265,23.129],深圳:[114.057,22.543],杭州:[120.155,30.274],成都:[104.067,30.67],南京:[118.797,32.06],武汉:[114.305,30.593],重庆:[106.55,29.563],天津:[117.201,39.084],苏州:[120.585,31.299],西安:[108.94,34.342],长沙:[112.939,28.228],郑州:[113.625,34.746],宁波:[121.55,29.874],合肥:[117.227,31.82],福州:[119.296,26.075],青岛:[120.383,36.067],香港:[114.169,22.319],台北:[121.565,25.033]};
+const cityAliases = {
+  shanghai:'上海',beijing:'北京',guangzhou:'广州',shenzhen:'深圳',hangzhou:'杭州',chengdu:'成都',
+  nanjing:'南京',wuhan:'武汉',chongqing:'重庆',tianjin:'天津',suzhou:'苏州',xian:'西安',
+  changsha:'长沙',zhengzhou:'郑州',ningbo:'宁波',hefei:'合肥',fuzhou:'福州',qingdao:'青岛',
+  hongkong:'香港',taipei:'台北'
+};
+const demo = {
+  city:'上海市', work:'上海中心大厦', workDetail:'浦东新区银城中路501号', home:'静安寺',
+  from:[121.4451,31.2235], to:[121.5012544,31.2356497], provider:'amap', mode:'car', usual:{}
+};
+const demoWeather = {
+  current:{temperature_2m:22,apparent_temperature:23,weather_code:2,is_day:1,
+    relative_humidity_2m:62,wind_speed_10m:11,time:'2026-01-01T08:00'},
+  daily:{temperature_2m_min:[17],temperature_2m_max:[24]},
+  hourly:{time:['2026-01-01T08:00'],precipitation_probability:[10]}
+};
+const storageKey = 'shunlu-commute-v1';
+const weatherCache = new Map();
+const cityCache = new Map();
+const matchesCache = new Map();
+const routeCache = new Map();
+let settings = restore();
+let mode = settings?.mode || 'car';
+let locationPoint = null;
+let route = null;
+let drawnPath = null;
+let routeNote = '';
+let generation = 0;
+let weatherGeneration = 0;
+let lastRouteRequest = 0;
+let searchGeneration = 0;
+let selectedMatch = null;
+let installPrompt = null;
+let timeFormat;
+let dayFormat;
+let weatherDisplay = {data:demoWeather,kind:'sample'};
+let speech = null;
+const cents = value => Number.isFinite(value) ? Math.round(value) + '°' : '—';
+
+function restore() {
+  try {
+    const value = JSON.parse(localStorage.getItem(storageKey));
+    if (value?.city && value?.work && modes[value.mode] && providers[value.provider]) return value;
+  } catch {}
+  return null;
+}
+function persist() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(settings));
+    return true;
+  } catch {
+    return false;
+  }
+}
+function current() { return settings || demo; }
+function clean(value) { return value.normalize('NFKC').toLowerCase().replace(/[\s,，·]/g,''); }
+function cityKey(value) {
+  const key = clean(value).replace(/市$/, '').replaceAll("'",'');
+  return Object.hasOwn(cityAliases,key) ? cityAliases[key] : key;
+}
+function href(base, fields) {
+  const url = new URL(base);
+  for (const [key,value] of Object.entries(fields)) if (value !== undefined && value !== '') url.searchParams.set(key,value);
+  return url.href;
+}
+async function json(base, fields) {
+  const controller = new AbortController();
+  const timeout = setTimeout(()=>controller.abort(),7500);
+  try {
+    const response = await fetch(href(base,fields), {signal:controller.signal,referrerPolicy:'no-referrer'});
+    if (!response.ok) throw new Error('请求失败');
+    return await response.json();
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+function isPoint(coords) {
+  return Array.isArray(coords) && coords.length === 2 && coords.every(Number.isFinite) &&
+    Math.abs(coords[0]) <= 180 && Math.abs(coords[1]) <= 90;
+}
+function coordsText(point, label) {
+  return point ? [point[0].toFixed(6),point[1].toFixed(6),label.replaceAll(',',' ').replaceAll('，',' ')].join(',') : undefined;
+}
+function refreshLink() {
+  const config = current();
+  const origin = config.from || (!config.home ? locationPoint : null);
+  let provider = config.provider;
+  let navUrl;
+  let lookup = false;
+  if (provider === 'baidu' && mode === 'ride') provider = 'amap';
+  if (provider === 'google') {
+    navUrl = href('https://www.google.com/maps/dir/', {
+      api:1, origin:config.home ? config.home + ', ' + config.city : undefined,
+      destination:config.work + ', ' + config.city,
+      travelmode:mode === 'ride' ? 'bicycling' : modes[mode].baidu, dir_action:'navigate'
+    });
+  } else if (provider === 'apple' && mode === 'ride') {
+    navUrl = href('https://maps.apple.com/directions', {
+      source:config.home ? config.city + ' ' + config.home : undefined,
+      destination:config.city + ' ' + config.work, mode:'cycling'
+    });
+  } else if (provider === 'apple') {
+    navUrl = href('https://maps.apple.com/', {
+      saddr:config.home ? config.city + ' ' + config.home : undefined,
+      daddr:config.city + ' ' + config.work, dirflg:modes[mode].apple
+    });
+  } else if (provider === 'baidu') {
+    const position = (point,label) => point ? 'name:' + label.replaceAll('|',' ') + '|latlng:' + point[1] + ',' + point[0] : label;
+    navUrl = href('https://api.map.baidu.com/direction',{
+      origin:position(origin,config.home || '我的位置'),destination:position(config.to,config.work),
+      mode:modes[mode].baidu,region:config.city,coord_type:'wgs84',output:'html',src:'webapp.shunlu.commute'
+    });
+  } else if (config.to && (!config.home || origin)) {
+    navUrl = href('https://uri.amap.com/navigation',{
+      to:coordsText(config.to,config.work),from:coordsText(origin,config.home || '当前位置'),
+      mode,coordinate:'wgs84',src:'shunlu-commute',callnative:'1'
+    });
+  } else {
+    lookup = true;
+    navUrl = href('https://uri.amap.com/search',{
+      keyword:config.work,city:config.city,src:'shunlu-commute',callnative:'1'
+    });
+  }
+  $('navigate').href = navUrl;
+  $('nav-label').textContent = tr(lookup ? '在地图中查找单位' : '一键导航');
+  $('provider-label').textContent = tr(providers[provider]);
+}
+function renderProfile() {
+  const config = current();
+  const englishDemo = !settings && language === 'en';
+  $('start-name').textContent = englishDemo ? 'Jing’an Temple' : config.home || tr('当前位置');
+  $('start-detail').textContent = !settings
+    ? (englishDemo ? 'Jing’an, Shanghai' : '上海市静安区')
+    : config.home ? config.city : tr(locationPoint ? '已获取设备定位' : '出发前获取设备定位');
+  $('work-name').textContent = englishDemo ? 'Shanghai Tower' : config.work;
+  $('work-detail').textContent = englishDemo ? '501 Middle Yincheng Rd, Shanghai' : config.city + (config.workDetail ? ' · ' + config.workDetail : '');
+  $('weather-city').textContent = englishDemo ? 'Shanghai' : config.city;
+  $('profile-status').textContent = tr(settings ? '我的路线' : '示例路线');
+  $('profile-status').classList.toggle('demo',!settings);
+  $('setup-tip').hidden = Boolean(settings);
+  $('refresh-route').hidden = !settings;
+  $('refresh-weather').hidden = !settings;
+  for (const button of $('modes').children) button.setAttribute('aria-pressed',String(button.dataset.mode === mode));
+  refreshLink();
+}
+function renderTime() {
+  const dateText = dayFormat.format(new Date());
+  $('today').textContent = language === 'en' ? dateText : dateText.replace('日','日 · ');
+  $('arrive').textContent = route ? timeFormat.format(Date.now() + route.minutes * 60000) : '—';
+  $('duration').textContent = route?.minutes ?? '—';
+  $('duration-unit').hidden = !route;
+  $('distance').textContent = route?.distance ?? '—';
+  $('distance-unit').hidden = route?.distance == null;
+  $('route-note').textContent = english[routeNote] ? tr(routeNote) : routeNote.split(' · ').map(tr).join(' · ');
+}
+function setRoute(newRoute, note, path=null) {
+  route = newRoute;
+  routeNote = note;
+  drawnPath = path;
+  renderTime();
+  drawMap();
+}
+function drawMap() {
+  const canvas = $('route-map');
+  const {width,height} = canvas.getBoundingClientRect();
+  if (width < 1 || height < 1) return;
+  const pixelRatio = Math.min(2,window.devicePixelRatio || 1);
+  canvas.width = Math.round(width*pixelRatio);
+  canvas.height = Math.round(height*pixelRatio);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(canvas.width/260,canvas.height/140);
+  function stroke(points,color,weight) {
+    ctx.beginPath();
+    points.forEach(([x,y],index) => index ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+    ctx.strokeStyle=color;
+    ctx.lineWidth=weight;
+    ctx.lineJoin='round';
+    ctx.lineCap='round';
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#e9f0e5';
+  ctx.fillRect(0,0,260,140);
+  if (!settings) {
+    stroke([[131,-5],[150,19],[156,43],[178,64],[170,94],[184,118],[223,150]],'#c9e3d9',31);
+    for (const x of [6,29,55,82,105,202,227,249,276]) stroke([[x,-10],[x-19,52],[x+11,142]],'#f9faf4',4);
+    for (const y of [6,27,50,74,99,120,142]) {
+      stroke([[-10,y+10],[70,y],[130,y+12]],'#f9faf4',4);
+      stroke([[184,y+4],[219,y-7],[267,y+3]],'#f9faf4',4);
+    }
+    stroke([[12,134],[71,88],[101,62],[120,32],[125,-4]],'#fffdf3',6);
+    stroke([[-5,85],[55,72],[103,78],[151,72],[203,52],[268,49]],'#fffdf3',7);
+  } else {
+    ctx.fillStyle='#c9dacb';
+    for (let x=10;x<260;x+=12) for (let y=10;y<140;y+=12) ctx.fillRect(x,y,1.2,1.2);
+  }
+  let points = !settings ? [[42,103],[62,101],[71,88],[96,76],[115,77],[135,70],[156,73],[177,63],[193,62],[210,43]] : null;
+  if (drawnPath?.length > 1) {
+    const lonScale = Math.cos((drawnPath[0][1]*Math.PI)/180);
+    const projected = drawnPath.map(([x,y])=>[x*lonScale,-y]);
+    const xs = projected.map(p=>p[0]), ys = projected.map(p=>p[1]);
+    const minX = Math.min(...xs), minY = Math.min(...ys);
+    const w = Math.max(...xs)-minX, h = Math.max(...ys)-minY;
+    const scale = Math.min(214/(w || .000001),91/(h || .000001));
+    points = projected.map(([x,y])=>[(260-w*scale)/2+(x-minX)*scale,63-h*scale/2+(y-minY)*scale]);
+  }
+  if (!points) {
+    ctx.setLineDash([3,5]);
+    stroke([[73,95],[95,85],[115,85],[138,62],[168,63],[189,42]],'#9cb49e',3);
+    ctx.setLineDash([]);
+    return;
+  }
+  stroke(points,'#ffffff',8);
+  stroke(points,'#28774e',4.5);
+  for (const [index,p] of [points[0], points.at(-1)].entries()) {
+    ctx.beginPath();
+    ctx.arc(p[0],p[1],index ? 8 : 5.5,0,2*Math.PI);
+    ctx.fillStyle=index ? '#245740' : '#fff';
+    ctx.fill();
+    ctx.lineWidth=2.4;
+    ctx.strokeStyle=index ? '#fff' : '#28774e';
+    ctx.stroke();
+  }
+}
+
+async function findCity(city) {
+  const key = cityKey(city);
+  if (Object.hasOwn(cityCenters,key)) return cityCenters[key];
+  if (!cityCache.has(key)) {
+    const request = json('https://geocoding-api.open-meteo.com/v1/search',{name:city,count:6,language:'en'})
+      .then(result => {
+        const match = result.results?.find(item => cityKey(item.name) === key);
+        const point = match && [match.longitude,match.latitude];
+        if (!isPoint(point)) throw new Error('未找到城市');
+        return point;
+      })
+      .catch(error => { cityCache.delete(key); throw error; });
+    cityCache.set(key,request);
+  }
+  return cityCache.get(key);
+}
+
+async function findAddresses(city, address) {
+  const key = cityKey(city) + '|' + clean(address);
+  if (!matchesCache.has(key)) {
+    const request = (async () => {
+      const center = await findCity(city).catch(()=>null);
+      const params = {q:center ? address : city + ' ' + address, limit:5,lang:/\p{Script=Han}/u.test(address) ? 'default' : 'en'};
+      if (center) {
+        const [lon,lat] = center;
+        Object.assign(params,{lon,lat,bbox:[lon-1,lat-1,lon+1,lat+1].join(',')});
+      }
+      const response = await json('https://photon.komoot.io/api/',params);
+      return (response.features || []).map(feature => {
+        const p = feature.properties;
+        const point = feature.geometry?.coordinates;
+        const street = [p.street,p.housenumber].filter(Boolean).join('');
+        return {
+          point, name:p.name || street,
+          detail:[...new Set([p.district,p.city,street].filter(Boolean))].join(' · '),
+          street, regions:[p.city,p.county,p.state].filter(Boolean), administrative:p.osm_key === 'place' || p.osm_value === 'administrative'
+        };
+      }).filter(place=>isPoint(place.point) && place.name && !place.administrative);
+    })().catch(error=>{matchesCache.delete(key); throw error;});
+    matchesCache.set(key,request);
+  }
+  return matchesCache.get(key);
+}
+function exactAddress(results, city, address) {
+  const key = clean(address);
+  const matches = results.filter(place => {
+    if (!place.regions.some(region=>cityKey(region)===cityKey(city))) return false;
+    const choices = [place.name,place.street,city + place.street,place.detail].map(clean);
+    return choices.includes(key);
+  });
+  return matches.length === 1 ? matches[0] : null;
+}
+function getLocation() {
+  return new Promise(resolve => {
+    if (!navigator.geolocation || !window.isSecureContext) {
+      resolve(null);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      ({coords})=>resolve([coords.longitude,coords.latitude]),
+      ()=>resolve(null),
+      {enableHighAccuracy:false, timeout:6500, maximumAge:45000}
+    );
+  });
+}
+let locationRequest = null;
+function requestLocation() {
+  if (!locationRequest) locationRequest = getLocation().finally(()=>{ locationRequest = null; });
+  return locationRequest;
+}
+function pause(ms) { return new Promise(resolve=>setTimeout(resolve,ms)); }
+async function refreshRoute({locate=false,force=false}={}) {
+  const run = ++generation;
+  const config = current();
+  const chosen = mode;
+  if (!settings) {
+    const [minutes,distance] = modes[chosen].sample;
+    setRoute({minutes,distance},'示例数据 · 仅展示通勤流程');
+    return;
+  }
+  $('refresh-route').disabled = true;
+  const usual = Number(config.usual?.[chosen]) || 0;
+  const fallback = reason => {
+    setRoute(usual ? {minutes:usual} : null,usual ? '按常用耗时估算 · ' + reason : reason);
+  };
+  try {
+    if (!modes[chosen].road && !locate && config.to && (!config.home || config.from)) {
+      fallback('公交实时路线请在地图中查看');
+      return;
+    }
+    setRoute(usual ? {minutes:usual} : null,'正在查找路线…');
+    if (!config.to) {
+      const workCandidates = await findAddresses(config.city,config.work).catch(()=>[]);
+      if (run !== generation) return;
+      const match = exactAddress(workCandidates,config.city,config.work);
+      if (match) {
+        config.to = match.point;
+        config.workDetail = match.detail;
+        persist();
+        renderProfile();
+      }
+    }
+    if (!config.home && locate) {
+      const point = await requestLocation();
+      if (run !== generation) return;
+      locationPoint = point;
+      renderProfile();
+    }
+    if (!modes[chosen].road && !config.home) {
+      fallback('公交实时路线请在地图中查看');
+      return;
+    }
+    if (!config.to) {
+      fallback('请在设置中匹配单位地点');
+      return;
+    }
+    if (config.home && !config.from) {
+      const homeCandidates = await findAddresses(config.city,config.home).catch(()=>[]);
+      if (run !== generation) return;
+      const match = exactAddress(homeCandidates,config.city,config.home);
+      if (match) {
+        config.from = match.point;
+        persist();
+        refreshLink();
+      }
+    }
+    if (!modes[chosen].road) {
+      fallback('公交实时路线请在地图中查看');
+      return;
+    }
+    const origin = config.from || (!config.home ? locationPoint : null);
+    if (!origin) {
+      fallback(config.home ? '固定起点暂未匹配，可填写附近地标' : '允许定位后更新路线');
+      return;
+    }
+    const pair = [origin,config.to].map(point=>point.map(value=>value.toFixed(5)).join(',')).join(';');
+    const key = chosen + ':' + pair;
+    let value = routeCache.get(key);
+    if (force || !value || Date.now() - value.fetched > 300000) {
+      await pause(Math.max(0,lastRouteRequest+1050-Date.now()));
+      if (run !== generation) return;
+      lastRouteRequest = Date.now();
+      const {road,profile} = modes[chosen];
+      const data = await json('https://routing.openstreetmap.de/routed-' + road + '/route/v1/' + profile + '/' + pair,
+        {overview:'simplified',geometries:'geojson',radiuses:'250;250'});
+      const result = data.routes?.[0];
+      if (!result || !Number.isFinite(result.duration) || !Number.isFinite(result.distance)) throw new Error('未找到路线');
+      value = {
+        minutes:Math.max(1,Math.ceil(result.duration/60)), distance:(result.distance/1000).toFixed(1),
+        path:result.geometry?.coordinates, fetched:Date.now()
+      };
+      routeCache.set(key,value);
+    }
+    if (run === generation) setRoute(value,'路网估算 · 实时路况以手机地图为准',value.path);
+  } catch {
+    if (run === generation) fallback('路线服务暂不可用');
+  } finally {
+    if (run === generation) $('refresh-route').disabled = false;
+  }
+}
+
+function describeWeather(code,isDay) {
+  if (code === 0) return isDay === 0 ? ['晴夜','moon'] : ['晴','sun'];
+  if (code <= 2) return ['晴间多云','cloud-sun'];
+  if (code === 3) return ['阴','cloud'];
+  if (code <= 48) return ['有雾','cloud'];
+  if (code >= 95) return ['雷雨','umbrella'];
+  if ((code >= 71 && code <= 77) || code >= 85) return ['有雪','cloud'];
+  if (code >= 80) return ['阵雨','umbrella'];
+  return ['有雨','umbrella'];
+}
+function rainProbability(data) {
+  const hour = data.current.time.slice(0,13);
+  const index = data.hourly?.time?.findIndex(time=>time.slice(0,13) === hour) ?? -1;
+  return data.hourly?.precipitation_probability?.[index];
+}
+function setWeather(data,kind) {
+  weatherDisplay = {data,kind};
+  renderWeather();
+}
+function renderWeather() {
+  const {data,kind} = weatherDisplay;
+  if (!data) {
+    $('temp').textContent = '—';
+    $('condition').textContent = tr('天气待更新');
+    $('weather-icon').innerHTML = icon('cloud');
+    $('feels').textContent = '—';
+    for (const id of ['rain','humidity','wind']) $(id).textContent = '—';
+  } else {
+    const {current:now,daily} = data;
+    const [condition,glyph] = describeWeather(now.weather_code,now.is_day);
+    $('temp').textContent = cents(now.temperature_2m);
+    $('condition').textContent = tr(condition);
+    $('weather-icon').innerHTML = icon(glyph);
+    $('feels').textContent = tr('体感') + ' ' + cents(now.apparent_temperature) + 'C · ' + tr('今日') + ' ' +
+      cents(daily?.temperature_2m_min?.[0]) + ' / ' + cents(daily?.temperature_2m_max?.[0]);
+    const rain = rainProbability(data);
+    $('rain').textContent = Number.isFinite(rain) ? rain + '%' : '—';
+    $('humidity').textContent = Number.isFinite(now.relative_humidity_2m) ? now.relative_humidity_2m + '%' : '—';
+    $('wind').textContent = Number.isFinite(now.wind_speed_10m) ? Math.round(now.wind_speed_10m) + ' km/h' : '—';
+  }
+  const time = data?.current.time;
+  const status = {
+    sample:tr('示例天气'),
+    loading:tr('正在获取天气…'),
+    unavailable:tr('暂时取不到天气 · 请检查城市或网络'),
+    current:time ? tr('气象数据') + ' · ' + time.slice(11,16) + ' ' + tr('当地时间') : '',
+    previous:time ? tr('刷新失败 · 显示上次数据') + ' ' + time.replace('T',' ') : ''
+  };
+  $('weather-updated').textContent = status[kind];
+}
+async function refreshWeather(force=false) {
+  if (!settings) return;
+  const run = ++weatherGeneration;
+  const {city,to} = settings;
+  const key = cityKey(city);
+  const previous = weatherCache.get(key);
+  $('refresh-weather').disabled = true;
+  if (!previous) setWeather(null,'loading');
+  try {
+    let info = previous;
+    if (force || !info || Date.now() - info.fetched > 600000) {
+      const [longitude,latitude] = await findCity(city).catch(error=>{ if (to) return to; throw error; });
+      const data = await json('https://api.open-meteo.com/v1/forecast',{
+        longitude,latitude,timezone:'auto',forecast_days:1,
+        current:'temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day',
+        daily:'temperature_2m_min,temperature_2m_max',hourly:'precipitation_probability'
+      });
+      if (!data.current || !Number.isFinite(data.current.temperature_2m)) throw new Error('天气不可用');
+      info = {data,fetched:Date.now()};
+      weatherCache.set(key,info);
+    }
+    if (run !== weatherGeneration) return;
+    setWeather(info.data,'current');
+  } catch {
+    if (run !== weatherGeneration) return;
+    setWeather(previous?.data,previous ? 'previous' : 'unavailable');
+  } finally {
+    if (run === weatherGeneration) $('refresh-weather').disabled = false;
+  }
+}
+
+function spokenSummary() {
+  const isEnglish = language === 'en';
+  const parts = [];
+  if (!settings) parts.push(isEnglish ? 'Sample commute.' : '以下为通勤示例。');
+  if (route) {
+    const arrival = new Intl.DateTimeFormat(isEnglish ? 'en-US' : 'zh-CN',{hour:'numeric',minute:'numeric'})
+      .format(Date.now() + route.minutes * 60000);
+    parts.push(isEnglish
+      ? 'Estimated arrival at ' + arrival + '. Travel time, ' + route.minutes + ' minutes.'
+      : '预计' + arrival + '到达，路程约' + route.minutes + '分钟。');
+  } else {
+    parts.push(isEnglish ? 'An arrival estimate is unavailable.' : '暂时没有预计到达时间。');
+  }
+  const {data,kind} = weatherDisplay;
+  if (data) {
+    const now = data.current;
+    const temperature = Math.round(now.temperature_2m);
+    const [condition] = describeWeather(now.weather_code,now.is_day);
+    if (isEnglish) {
+      const label = kind === 'previous' ? 'Last reported weather: ' : 'Weather: ';
+      parts.push(label + tr(condition).toLowerCase() + ', ' + temperature + ' degrees Celsius.');
+    } else {
+      parts.push((kind === 'previous' ? '上次天气：' : '天气：') + condition + '，摄氏' + temperature + '度。');
+    }
+    const rain = rainProbability(data);
+    if (Number.isFinite(rain)) {
+      parts.push(isEnglish ? 'Chance of rain, ' + rain + ' percent.' : '降雨概率百分之' + rain + '。');
+    }
+  } else {
+    parts.push(isEnglish ? 'Weather is unavailable.' : '暂时没有天气数据。');
+  }
+  return parts.join(isEnglish ? ' ' : '');
+}
+function renderVoice() {
+  $('listen').setAttribute('aria-pressed',String(Boolean(speech)));
+  $('voice-icon').innerHTML = icon(speech ? 'stop' : 'speaker');
+  $('voice-label').textContent = tr(speech ? '停止' : '播报');
+}
+function stopVoice() {
+  if (speech) {
+    speech = null;
+    window.speechSynthesis.cancel();
+  }
+  renderVoice();
+}
+function showVoiceError(message) {
+  $('voice-status').textContent = tr(message);
+  $('voice-status').hidden = false;
+}
+$('listen').addEventListener('click',()=>{
+  $('voice-status').hidden = true;
+  if (speech) {
+    stopVoice();
+    return;
+  }
+  if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') {
+    showVoiceError('此浏览器没有可用的语音播报。');
+    return;
+  }
+  const utterance = new SpeechSynthesisUtterance(spokenSummary());
+  utterance.lang = language === 'en' ? 'en-US' : 'zh-CN';
+  const voices = window.speechSynthesis.getVoices();
+  const available = voices.filter(voice=>voice.localService && voice.lang.toLowerCase().startsWith(language));
+  const voice = available.find(voice=>voice.lang.toLowerCase() === utterance.lang.toLowerCase()) || available[0];
+  if (voice) utterance.voice = voice;
+  utterance.onend = ()=>{
+    if (speech !== utterance) return;
+    speech = null;
+    renderVoice();
+  };
+  utterance.onerror = ()=>{
+    if (speech !== utterance) return;
+    utterance.onend();
+    showVoiceError('无法播报。请检查设备的语音设置。');
+  };
+  speech = utterance;
+  renderVoice();
+  try {
+    window.speechSynthesis.speak(utterance);
+  } catch {
+    utterance.onerror();
+  }
+});
+
+function openSettings() {
+  const config = settings;
+  $('city').value = config?.city || '';
+  $('work').value = config?.work || '';
+  $('home').value = config?.home || '';
+  $('provider').value = config?.provider || preferredProvider;
+  $('default-mode').value = mode;
+  $('usual').value = config?.usual?.[mode] || '';
+  $('work-point').value = config?.manualPoint && config.to ? config.to.join(', ') : '';
+  $('work-point').setCustomValidity('');
+  $('match-note').textContent = config?.to ? tr('已定位单位地址。') : '';
+  $('matches').replaceChildren();
+  $('matches').hidden = true;
+  $('form-status').hidden = true;
+  $('lookup-work').disabled = false;
+  selectedMatch = null;
+  $('settings-dialog').showModal();
+  $('city').focus();
+}
+for (const button of document.querySelectorAll('[data-settings]')) button.addEventListener('click',openSettings);
+for (const button of document.querySelectorAll('[data-close]')) button.addEventListener('click',()=>button.closest('dialog').close());
+$('settings-dialog').addEventListener('close',()=>{ searchGeneration++; });
+$('default-mode').addEventListener('change',()=>{ $('usual').value = settings?.usual?.[$('default-mode').value] || ''; });
+for (const id of ['city','work']) $(id).addEventListener('input',()=>{
+  searchGeneration++;
+  selectedMatch = null;
+  $('matches').hidden = true;
+  $('match-note').textContent = '';
+  $('lookup-work').disabled = false;
+  $('work-point').value = '';
+});
+$('work-point').addEventListener('input',()=> { $('work-point').setCustomValidity(''); });
+$('lookup-work').addEventListener('click',async()=>{
+  const city = $('city').value.trim();
+  const address = $('work').value.trim();
+  if (!city || !address) {
+    $(city ? 'work' : 'city').reportValidity();
+    return;
+  }
+  const run = ++searchGeneration;
+  $('matches').hidden = true;
+  $('lookup-work').disabled = true;
+  $('match-note').textContent = tr('正在匹配地址…');
+  try {
+    const candidates = await findAddresses(city,address);
+    if (run !== searchGeneration) return;
+    const list = $('matches');
+    list.replaceChildren();
+    for (const candidate of candidates) {
+      const choice = document.createElement('button');
+      choice.type = 'button';
+      choice.textContent = candidate.name;
+      if (candidate.detail) {
+        const detail = document.createElement('small');
+        detail.textContent = candidate.detail;
+        choice.append(detail);
+      }
+      choice.addEventListener('click',()=>{
+        selectedMatch = candidate;
+        $('work-point').value = '';
+        $('match-note').textContent = tr('已选地点') + ' · ' + candidate.name;
+        list.hidden = true;
+      });
+      list.append(choice);
+    }
+    list.hidden = !candidates.length;
+    $('match-note').textContent = tr(candidates.length ? '选择与你的单位最相符的结果。' : '未匹配到地址，可换成大楼或园区名称再试。');
+  } catch {
+    if (run === searchGeneration) $('match-note').textContent = tr('地址服务暂不可用。仍可保存地址，在地图里搜索。');
+  } finally {
+    if (run === searchGeneration) $('lookup-work').disabled = false;
+  }
+});
+$('settings-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  const city = $('city').value.trim();
+  const work = $('work').value.trim();
+  const home = $('home').value.trim();
+  if (!city || !work) {
+    $('form-status').hidden = false;
+    $('form-status').textContent = tr('请填写城市和单位地址。');
+    return;
+  }
+  const rawPoint = $('work-point').value.trim();
+  const pointParts = rawPoint.split(/[,，]/).map(part=>part.trim());
+  const point = rawPoint && pointParts.every(Boolean) ? pointParts.map(Number) : null;
+  if (rawPoint && !isPoint(point)) {
+    const field = $('work-point');
+    field.closest('details').open = true;
+    field.setCustomValidity(tr('请输入经度和纬度，用逗号分隔。'));
+    field.reportValidity();
+    return;
+  }
+  const sameCity = settings?.city === city;
+  const sameWork = sameCity && settings?.work === work;
+  const sameHome = sameCity && settings?.home === home;
+  const cityChanged = !sameCity;
+  const nextMode = $('default-mode').value;
+  const usual = {...settings?.usual,[nextMode]:Number($('usual').value)||0};
+  settings = {
+    city,work,home,usual,provider:$('provider').value,mode:nextMode,
+    to:point || selectedMatch?.point || (sameWork && !settings.manualPoint ? settings.to : null),
+    workDetail:(!point && selectedMatch?.detail) || (sameWork ? settings.workDetail : ''),
+    from:sameHome ? settings.from : null,
+    manualPoint:Boolean(point)
+  };
+  if (cityChanged || home) locationPoint = null;
+  mode = nextMode;
+  const saved = persist();
+  $('settings-dialog').close();
+  renderProfile();
+  if (!saved) $('profile-status').textContent = tr('仅本次保存');
+  refreshRoute({locate:!home});
+  refreshWeather();
+});
+for (const [key,entry] of Object.entries(modes)) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.mode = key;
+  button.innerHTML = icon(entry.icon) + '<span>' + entry.label + '</span>';
+  button.addEventListener('click',()=>{
+    if (mode === key) return;
+    mode = key;
+    if (settings) { settings.mode = key; persist(); }
+    renderProfile();
+    refreshRoute({locate:Boolean(settings && !settings.home && !locationPoint)});
+  });
+  $('modes').append(button);
+  $('default-mode').add(new Option(entry.label,key));
+}
+const localizedText = Array.from(document.querySelectorAll('[data-en]'),node=>[node,node.textContent]);
+const localizedAttributes = ['placeholder','aria-label'].flatMap(attribute=>
+  Array.from(document.querySelectorAll('[data-en-' + attribute + ']'),node=>
+    [node,attribute,node.getAttribute(attribute),node.getAttribute('data-en-' + attribute)]));
+
+function applyLanguage() {
+  const useEnglish = language === 'en';
+  const locale = useEnglish ? 'en-US' : 'zh-CN';
+  document.documentElement.lang = locale;
+  document.title = useEnglish ? 'Shunlu · Commute' : '顺路 · 一键通勤';
+  $('language').value = language;
+  $('language').setAttribute('aria-label',useEnglish ? 'Language' : '语言');
+  dayFormat = new Intl.DateTimeFormat(locale,{month:'long',day:'numeric',weekday:'long'});
+  timeFormat = new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  for (const [node,chinese] of localizedText) node.textContent = useEnglish ? node.dataset.en : chinese;
+  for (const [node,attribute,chinese,translated] of localizedAttributes) node.setAttribute(attribute,useEnglish ? translated : chinese);
+  for (const button of $('modes').children) button.lastElementChild.textContent = tr(modes[button.dataset.mode].label);
+  for (const option of $('default-mode').options) option.textContent = tr(modes[option.value].label);
+  for (const option of $('provider').options) option.textContent = tr(providers[option.value]);
+  const cities = useEnglish ? [
+    'Shanghai','Beijing','Guangzhou','Shenzhen','Hangzhou','Chengdu','London','New York','Toronto','Sydney','Singapore'
+  ] : Object.keys(cityCenters);
+  $('cities').replaceChildren(...cities.map(name=>new Option(name)));
+  $('voice-status').hidden = true;
+  renderProfile();
+  renderTime();
+  renderWeather();
+  renderVoice();
+}
+$('language').addEventListener('change',()=>{
+  language = $('language').value;
+  try { localStorage.setItem(languageKey,language); } catch {}
+  stopVoice();
+  applyLanguage();
+});
+$('refresh-route').addEventListener('click',()=>refreshRoute({locate:!settings.home,force:true}));
+$('refresh-weather').addEventListener('click',()=>refreshWeather(true));
+$('install').addEventListener('click',()=> {
+  $('local-install').hidden = location.protocol !== 'file:';
+  $('install-pwa').hidden = !installPrompt;
+  $('install-dialog').showModal();
+});
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  installPrompt = event;
+  $('install-pwa').hidden = false;
+});
+$('install-pwa').addEventListener('click',async()=>{
+  if (!installPrompt) return;
+  const deferred = installPrompt;
+  installPrompt = null;
+  $('install-pwa').hidden = true;
+  await deferred.prompt();
+});
+new ResizeObserver(drawMap).observe($('route-map'));
+applyLanguage();
+refreshRoute({locate:Boolean(settings && !settings.home)});
+refreshWeather();
+setInterval(renderTime,15000);
+setInterval(()=>{ if (!document.hidden) refreshWeather(); },600000);
+document.addEventListener('visibilitychange',()=>{
+  if (!document.hidden) { renderTime(); refreshWeather(); }
+});
+if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]')) {
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
